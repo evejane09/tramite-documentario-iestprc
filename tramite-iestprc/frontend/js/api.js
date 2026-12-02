@@ -1,4 +1,4 @@
-const API_URL = 'http://127.0.0.1:3000/api';
+const API_URL = 'https://tramite-documentario-iestprc.onrender.com/api';
 
 // Semana 10: Uso de async/await y Fetch API
 async function apiFetch(endpoint, options = {}) {
