@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TUPA - Texto Único de Procedimientos Administrativos | IESTP Ramón Copaja</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-light" style="font-family: 'Plus Jakarta Sans', sans-serif;">
+
+  <!-- Barra superior -->
+  <nav class="navbar navbar-dark topbar-glass">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="index.html">
+        <img src="img/logo-ramon-copaja.png" alt="Logo" class="logo-mini" onerror="this.style.display='none'">
+        <div>
+          <div class="fw-bold lh-sm" style="font-size: 0.98rem;">IESTP Ramón Copaja</div>
+          <small class="text-info d-block lh-sm" style="font-size: 0.7rem;">Tarata · Mesa de Partes Virtual</small>
+        </div>
+      </a>
+
+      <div class="d-flex align-items-center gap-2">
+        <a href="index.html" class="btn btn-sm btn-outline-light rounded-3 px-3">
+          <i class="fa-solid fa-magnifying-glass me-1"></i> Consultar Trámite
+        </a>
+        <a href="login.html" class="btn btn-sm btn-primary rounded-3 px-3 fw-semibold">
+          <i class="fa-solid fa-right-to-bracket me-1"></i> Iniciar Sesión
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-5" style="max-width: 1080px;">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="index.html" class="text-decoration-none text-muted"><i class="fa-solid fa-house me-1"></i> Inicio</a></li>
+        <li class="breadcrumb-item text-muted">Servicios</li>
+        <li class="breadcrumb-item active fw-semibold text-dark" aria-current="page">TUPA</li>
+      </ol>
+    </nav>
+
+    <!-- Encabezado TUPA -->
+    <div class="mb-4">
+      <div class="d-flex align-items-center gap-2 text-warning fw-bold small text-uppercase mb-1" style="letter-spacing: 0.06em;">
+        <span style="width: 24px; height: 2px; background: #d97706; display: inline-block;"></span>
+        <i class="fa-regular fa-file-lines"></i> Procedimientos Administrativos
+      </div>
+      <h1 class="fw-bold text-dark mb-2" style="color: #0f294a !important; letter-spacing: -0.02em;">
+        TUPA — Texto Único de Procedimientos Administrativos
+      </h1>
+      <p class="text-muted mb-0">Consulta los procedimientos, requisitos, plazos y costos oficiales de los trámites que ofrece el instituto.</p>
+    </div>
+
+    <!-- Buscador y Filtro por Categoría -->
+    <div class="row g-2 mb-3">
+      <div class="col-md-8">
+        <div class="input-group bg-white border rounded-3 shadow-sm">
+          <span class="input-group-text bg-transparent border-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+          <input type="text" id="buscadorTupaPublico" class="form-control border-0" placeholder="Buscar procedimiento (ej: Constancia de estudios, Certificado, Carné, Título)...">
+        </div>
+      </div>
+      <div class="col-md-4">
+        <select id="filtroCategoriaTupa" class="form-select bg-white border rounded-3 shadow-sm">
+          <option value="">Todas las categorías</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Tabla TUPA estilo institucional -->
+    <div class="bg-white border rounded-4 shadow-sm overflow-hidden mb-4">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr style="background-color: #132c4e; color: #ffffff;">
+              <th class="py-3 px-4" style="font-size: 0.76rem; letter-spacing: 0.05em;">CÓDIGO</th>
+              <th class="py-3 px-3" style="font-size: 0.76rem; letter-spacing: 0.05em;">PROCEDIMIENTO</th>
+              <th class="py-3 px-3" style="font-size: 0.76rem; letter-spacing: 0.05em;">PLAZO</th>
+              <th class="py-3 px-3" style="font-size: 0.76rem; letter-spacing: 0.05em;">COSTO (S/)</th>
+              <th class="py-3 px-4 text-end" style="font-size: 0.76rem; letter-spacing: 0.05em;">REQUISITOS</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyTupaPublico">
+            <tr><td colspan="5" class="text-center py-5 text-muted"><i class="fa-solid fa-spinner fa-spin me-2"></i> Cargando procedimientos TUPA...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Descarga PDF oficial -->
+    <a href="docs/tupa-ramon-copaja.pdf" download="TUPA-IESTP-Ramon-Copaja.pdf" class="text-decoration-none">
+      <div class="bg-white border rounded-4 p-3 px-4 shadow-sm d-flex align-items-center justify-content-between hover-shadow">
+        <div class="d-flex align-items-center gap-3">
+          <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; background: #fee2e2; color: #dc2626;">
+            <i class="fa-regular fa-file-pdf fs-5"></i>
+          </div>
+          <div>
+            <div class="fw-bold text-dark">TUPA vigente — versión completa (PDF)</div>
+            <small class="text-muted">Anexo N° 01 · IESTP "Ramón Copaja" Tarata</small>
+          </div>
+        </div>
+        <i class="fa-solid fa-download text-secondary fs-5"></i>
+      </div>
+    </a>
+  </main>
+
+  <!-- Modal Detalle de Requisitos -->
+  <div class="modal fade" id="modalReqTupa" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header modal-header-navy border-0">
+          <div>
+            <span class="badge bg-info text-dark fw-bold mb-1" id="reqCodigo"></span>
+            <h5 class="modal-title fw-bold" id="reqTitulo"></h5>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="row g-2 mb-3">
+            <div class="col-4">
+              <div class="bg-light p-2 px-3 rounded-3 border">
+                <small class="text-muted d-block" style="font-size: 0.7rem;">COSTO</small>
+                <strong class="text-primary" id="reqCosto"></strong>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="bg-light p-2 px-3 rounded-3 border">
+                <small class="text-muted d-block" style="font-size: 0.7rem;">PLAZO</small>
+                <strong class="text-dark small" id="reqPlazo"></strong>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="bg-light p-2 px-3 rounded-3 border">
+                <small class="text-muted d-block" style="font-size: 0.7rem;">RESUELVE</small>
+                <strong class="text-dark small" id="reqAutoridad"></strong>
+              </div>
+            </div>
+          </div>
+
+          <h6 class="fw-bold text-dark small text-uppercase mb-2">Requisitos Obligatorios:</h6>
+          <div class="bg-light border rounded-3 p-3 small text-dark" id="reqLista" style="white-space: pre-line; line-height: 1.65;"></div>
+        </div>
+        <div class="modal-footer border-0 bg-light">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cerrar</button>
+          <a href="login.html" class="btn btn-primary fw-semibold px-4">
+            <i class="fa-solid fa-paper-plane me-1"></i> Iniciar Trámite Virtual
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    let tupaLista = [];
+    const modalReq = new bootstrap.Modal(document.getElementById('modalReqTupa'));
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const baseUrl = typeof API_URL !== 'undefined' ? API_URL : 'http://localhost:3000/api';
+        const res = await fetch(`${baseUrl}/public/tupa`);
+        tupaLista = await res.json();
+
+        const cats = [...new Set(tupaLista.map(i => i.categoria))];
+        const selCat = document.getElementById('filtroCategoriaTupa');
+        selCat.innerHTML = '<option value="">Todas las categorías</option>' +
+          cats.map(c => `<option value="${c}">${c}</option>`).join('');
+
+        renderTupa(tupaLista);
+      } catch (e) {
+        document.getElementById('tbodyTupaPublico').innerHTML = '<tr><td colspan="5" class="text-center py-4 text-danger">Error al cargar TUPA.</td></tr>';
+      }
+
+      document.getElementById('buscadorTupaPublico').addEventListener('input', filtrarTupa);
+      document.getElementById('filtroCategoriaTupa').addEventListener('change', filtrarTupa);
+    });
+
+    function filtrarTupa() {
+      const q = document.getElementById('buscadorTupaPublico').value.toLowerCase();
+      const cat = document.getElementById('filtroCategoriaTupa').value;
+      const filtrados = tupaLista.filter(t =>
+        (!cat || t.categoria === cat) &&
+        ((t.denominacion || '').toLowerCase().includes(q) || (t.codigo || '').toLowerCase().includes(q))
+      );
+      renderTupa(filtrados);
+    }
+
+    function renderTupa(lista) {
+      const tbody = document.getElementById('tbodyTupaPublico');
+      if (!lista.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">No se encontraron procedimientos.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = lista.map(t => {
+        const json = encodeURIComponent(JSON.stringify(t));
+        const costoTxt = Number(t.costo_soles) === 0 ? '<span class="badge bg-success-subtle text-success">GRATUITO</span>' : `S/ ${Number(t.costo_soles).toFixed(2)}`;
+        return `
+          <tr>
+            <td class="px-4 fw-bold text-primary">${t.codigo}</td>
+            <td class="px-3">
+              <div class="fw-semibold text-dark">${t.denominacion}</div>
+              <small class="text-muted">${t.categoria} · ${t.autoridad_resuelve}</small>
+            </td>
+            <td class="px-3 text-muted small">${t.plazo_dias}</td>
+            <td class="px-3 fw-semibold text-dark">${costoTxt}</td>
+            <td class="px-4 text-end">
+              <button class="btn btn-sm btn-outline-primary rounded-3 px-3" onclick="verReqTupa('${json}')">
+                Ver requisitos
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.verReqTupa = (json) => {
+      const t = JSON.parse(decodeURIComponent(json));
+      document.getElementById('reqCodigo').textContent = `Procedimiento TUPA ${t.codigo}`;
+      document.getElementById('reqTitulo').textContent = t.denominacion;
+      document.getElementById('reqCosto').textContent = Number(t.costo_soles) === 0 ? 'GRATUITO' : `S/ ${Number(t.costo_soles).toFixed(2)}`;
+      document.getElementById('reqPlazo').textContent = t.plazo_dias;
+      document.getElementById('reqAutoridad').textContent = t.autoridad_resuelve;
+      document.getElementById('reqLista').textContent = t.requisitos;
+      modalReq.show();
+    };
+  </script>
+</body>
+</html>

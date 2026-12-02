@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Administrador - Trámite Documentario | IESTP Ramón Copaja</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="dashboard-page">
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="d-flex">
+  <!-- SIDEBAR ADMINISTRADOR -->
+  <aside class="sidebar" id="sidebarAdmin">
+    <div class="logo-area d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-2">
+        <div class="brand-badge text-white">
+          <i class="fa-solid fa-layer-group"></i>
+        </div>
+        <div>
+          <h6 class="mb-0 fw-bold text-white">Trámite Doc.</h6>
+          <small class="text-info" style="font-size: 0.7rem; opacity: 0.85;">IESTP Ramón Copaja</small>
+        </div>
+      </div>
+      <button class="btn btn-sm text-light d-lg-none" id="btnCerrarSidebar"><i class="fa-solid fa-xmark fs-5"></i></button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label pt-1">Operaciones</div>
+      <a href="#" id="menuBandeja" class="nav-link-item active">
+        <i class="fa-solid fa-inbox"></i>
+        <span>Bandeja Global</span>
+      </a>
+      <a href="#" id="menuNuevoTramiteAdmin" class="nav-link-item">
+        <i class="fa-solid fa-file-circle-plus"></i>
+        <span>Registrar Trámite</span>
+      </a>
+
+      <div class="sidebar-section-label">Administración</div>
+      <a href="#" id="menuUsuarios" class="nav-link-item">
+        <i class="fa-solid fa-users-gear"></i>
+        <span>Usuarios y Roles</span>
+      </a>
+      <a href="#" id="menuAreas" class="nav-link-item">
+        <i class="fa-solid fa-building"></i>
+        <span>Oficinas / Áreas</span>
+      </a>
+      <a href="#" id="menuTupa" class="nav-link-item">
+        <i class="fa-solid fa-book-bookmark"></i>
+        <span>Procedimientos TUPA</span>
+      </a>
+      <a href="#" id="menuAuditoria" class="nav-link-item">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>Auditoría del Sistema</span>
+      </a>
+    </nav>
+
+    <div class="user-profile">
+      <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white flex-shrink-0" style="width: 36px; height: 36px;">
+        <i class="fa-solid fa-user-shield"></i>
+      </div>
+      <div style="overflow: hidden;">
+        <div class="text-white fw-semibold text-truncate" style="font-size: 0.82rem;" id="adminNameSide">Administrador</div>
+        <div class="text-info text-truncate" style="font-size: 0.72rem; opacity: 0.85;">Administrador</div>
+      </div>
+      <a href="#" id="btnLogout" class="btn btn-sm btn-outline-danger border-0 ms-auto" title="Cerrar Sesión">
+        <i class="fa-solid fa-power-off"></i>
+      </a>
+    </div>
+  </aside>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <div class="main-content">
+    <header class="topbar">
+      <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-light border d-lg-none" id="btnAbrirSidebar"><i class="fa-solid fa-bars"></i></button>
+        <div class="search-bar d-none d-sm-flex">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="buscadorGlobal" placeholder="Buscar expediente, DNI, usuario, TUPA o log...">
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-3 ms-auto">
+        <div class="user-chip">
+          <div class="user-chip-avatar">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+          <div class="pe-1">
+            <div class="fw-semibold text-dark lh-sm" style="font-size: 0.84rem;" id="adminNameTop">Administrador</div>
+            <div class="text-muted lh-sm" style="font-size: 0.72rem;">Administrador General</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="p-3 p-md-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+          <h4 class="fw-bold text-dark mb-1" id="pageTitle">Bandeja Global de Expedientes</h4>
+          <p class="text-muted mb-0" style="font-size: 0.88rem;" id="pageSubtitle">Supervisión general de trámites, oficinas y plazos de atención.</p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-primary btn-sm px-3 py-2 rounded-3 fw-medium" onclick="cargarTodoAdmin()">
+            <i class="fa-solid fa-rotate-right me-1"></i> Actualizar
+          </button>
+          <button class="btn btn-primary btn-sm px-3 py-2 rounded-3 fw-semibold" id="btnAbrirNuevoTramiteAdmin">
+            <i class="fa-solid fa-plus me-1"></i> Registrar Trámite
+          </button>
+        </div>
+      </div>
+
+      <!-- SECCIÓN 1: BANDEJA GLOBAL -->
+      <section id="secBandeja" class="section-fade">
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-xl">
+            <div class="kpi-card kpi-total">
+              <div>
+                <div class="kpi-label">Total</div>
+                <h3 class="kpi-value" id="kpiTotal">0</h3>
+              </div>
+              <div class="kpi-icon"><i class="fa-solid fa-folder-open"></i></div>
+            </div>
+          </div>
+          <div class="col-6 col-xl">
+            <div class="kpi-card kpi-nuevo">
+              <div>
+                <div class="kpi-label">Registrados</div>
+                <h3 class="kpi-value" id="kpiNuevos">0</h3>
+              </div>
+              <div class="kpi-icon"><i class="fa-solid fa-envelope-open-text"></i></div>
+            </div>
+          </div>
+          <div class="col-6 col-xl">
+            <div class="kpi-card kpi-proceso">
+              <div>
+                <div class="kpi-label">En Proceso</div>
+                <h3 class="kpi-value" id="kpiProceso">0</h3>
+              </div>
+              <div class="kpi-icon"><i class="fa-solid fa-clock"></i></div>
+            </div>
+          </div>
+          <div class="col-6 col-xl">
+            <div class="kpi-card kpi-vencer">
+              <div>
+                <div class="kpi-label">Observados</div>
+                <h3 class="kpi-value" id="kpiObservados">0</h3>
+              </div>
+              <div class="kpi-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            </div>
+          </div>
+          <div class="col-12 col-xl">
+            <div class="kpi-card kpi-atendido">
+              <div>
+                <div class="kpi-label">Atendidos</div>
+                <h3 class="kpi-value" id="kpiAtendidos">0</h3>
+              </div>
+              <div class="kpi-icon"><i class="fa-solid fa-check-double"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-table">
+          <div class="p-3 p-md-4 border-bottom bg-white d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <h6 class="fw-bold mb-0 text-dark">Todos los Expedientes</h6>
+              <small class="text-muted">Vista general institucional de todas las oficinas</small>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <select class="form-select filter-select" id="filtroEstadoTramite">
+                <option value="">Todos los estados</option>
+                <option value="REGISTRADO">Registrado</option>
+                <option value="DERIVADO">Derivado</option>
+                <option value="EN_PROCESO">En Proceso</option>
+                <option value="OBSERVADO">Observado</option>
+                <option value="ATENDIDO">Atendido</option>
+                <option value="ENTREGADO">Entregado</option>
+              </select>
+              <select class="form-select filter-select" id="filtroAreaTramite">
+                <option value="">Todas las oficinas</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Expediente</th>
+                  <th>Solicitante</th>
+                  <th>Asunto</th>
+                  <th>Estado</th>
+                  <th>Oficina Actual</th>
+                  <th>Fecha</th>
+                  <th class="text-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyTramitesAdmin"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 2: GESTIÓN DE USUARIOS -->
+      <section id="secUsuarios" class="section-fade d-none">
+        <div class="card-table">
+          <div class="p-3 p-md-4 border-bottom bg-white d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <h6 class="fw-bold mb-0 text-dark">Cuentas de Acceso al Sistema</h6>
+              <small class="text-muted">Al crear un usuario, su contraseña inicial será automáticamente su número de DNI</small>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <select class="form-select filter-select" id="filtroRolUsuario">
+                <option value="">Todos los roles</option>
+                <option value="1">Administrador</option>
+                <option value="2">Mesa de Partes</option>
+                <option value="3">Responsable de Área</option>
+                <option value="4">Solicitante</option>
+              </select>
+              <button class="btn btn-primary btn-sm px-3 py-2 rounded-3 fw-semibold" id="btnNuevoUsuario">
+                <i class="fa-solid fa-user-plus me-1"></i> Nuevo Usuario
+              </button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Usuario</th>
+                  <th>DNI</th>
+                  <th>Rol</th>
+                  <th>Oficina Asignada</th>
+                  <th>Estado</th>
+                  <th class="text-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyUsuarios"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 3: GESTIÓN DE ÁREAS -->
+      <section id="secAreas" class="section-fade d-none">
+        <div class="card-table">
+          <div class="p-3 p-md-4 border-bottom bg-white d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <h6 class="fw-bold mb-0 text-dark">Oficinas y Unidades Orgánicas</h6>
+              <small class="text-muted">Áreas habilitadas para recibir y derivar expedientes</small>
+            </div>
+            <button class="btn btn-primary btn-sm px-3 py-2 rounded-3 fw-semibold" id="btnNuevaArea">
+              <i class="fa-solid fa-plus me-1"></i> Nueva Oficina
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Siglas</th>
+                  <th>Nombre de la Oficina</th>
+                  <th>Descripción</th>
+                  <th>Estado</th>
+                  <th class="text-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyAreas"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 4: PROCEDIMIENTOS TUPA -->
+      <section id="secTupa" class="section-fade d-none">
+        <div class="card-table">
+          <div class="p-3 p-md-4 border-bottom bg-white d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <h6 class="fw-bold mb-0 text-dark">Texto Único de Procedimientos Administrativos (TUPA)</h6>
+              <small class="text-muted">Catálogo oficial de trámites, requisitos, plazos y tasas del IESTP Ramón Copaja</small>
+            </div>
+            <button class="btn btn-primary btn-sm px-3 py-2 rounded-3 fw-semibold" id="btnNuevoTupa">
+              <i class="fa-solid fa-plus me-1"></i> Nuevo Procedimiento
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Categoría</th>
+                  <th>Denominación del Procedimiento</th>
+                  <th>Plazo</th>
+                  <th>Resuelve</th>
+                  <th>Tasa (S/)</th>
+                  <th>Estado</th>
+                  <th class="text-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyTupaAdmin"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 5: AUDITORÍA DEL SISTEMA -->
+      <section id="secAuditoria" class="section-fade d-none">
+        <div class="card-table">
+          <div class="p-3 p-md-4 border-bottom bg-white d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <h6 class="fw-bold mb-0 text-dark">Bitácora de Auditoría y Trazabilidad</h6>
+              <small class="text-muted">Registro cronológico inalterable de operaciones en expedientes, usuarios, oficinas y TUPA</small>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <select class="form-select filter-select" id="filtroModuloAuditoria">
+                <option value="">Todos los módulos</option>
+                <option value="TRÁMITES">Trámites</option>
+                <option value="USUARIOS">Usuarios</option>
+                <option value="OFICINAS">Oficinas</option>
+                <option value="TUPA">TUPA</option>
+              </select>
+              <button class="btn btn-outline-success btn-sm px-3 py-2 rounded-3 fw-semibold" id="btnExportarAuditoria">
+                <i class="fa-solid fa-file-csv me-1"></i> Exportar CSV
+              </button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Fecha / Hora</th>
+                  <th>Módulo</th>
+                  <th>Acción</th>
+                  <th>Referencia</th>
+                  <th>Detalle de Operación</th>
+                  <th>Usuario / Oficina</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyAuditoria"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- MODAL: CREAR / EDITAR PROCEDIMIENTO TUPA -->
+<div class="modal fade" id="modalTupa" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header modal-header-navy border-0">
+        <h5 class="modal-title fw-bold" id="modalTupaTitle"><i class="fa-solid fa-book-bookmark me-2"></i> Procedimiento TUPA</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="formTupa">
+        <div class="modal-body p-4">
+          <input type="hidden" id="tupaId">
+          <div class="row g-3 mb-3">
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Código TUPA *</label>
+              <input type="text" class="form-control" id="tupaCodigo" required placeholder="Ej: 11.3">
+            </div>
+            <div class="col-md-5">
+              <label class="form-label fw-semibold">Categoría *</label>
+              <input type="text" class="form-control" id="tupaCategoria" required placeholder="Ej: Constancias y Otros">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Derecho de Trámite (S/) *</label>
+              <input type="number" step="0.10" min="0" class="form-control" id="tupaCosto" required value="0.00">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Denominación del Procedimiento *</label>
+            <input type="text" class="form-control" id="tupaDenominacion" required placeholder="Ej: Constancia de Estudios (a partir de 1999)">
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Plazo de Atención *</label>
+              <input type="text" class="form-control" id="tupaPlazo" required placeholder="Ej: 2 días hábiles">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Autoridad que Resuelve *</label>
+              <input type="text" class="form-control" id="tupaAutoridad" required placeholder="Ej: Secretaría Académica">
+            </div>
+          </div>
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Requisitos Obligatorios *</label>
+            <textarea class="form-control" id="tupaRequisitos" rows="4" required placeholder="1. Solicitud dirigida al Director General&#10;2. 02 fotos tamaño carné&#10;3. Recibo de Pago"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer border-0 bg-light">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary px-4 fw-semibold">Guardar Procedimiento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: REGISTRAR NUEVO TRÁMITE -->
+<div class="modal fade" id="modalNuevoTramiteAdmin" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header modal-header-navy border-0">
+        <div>
+          <h5 class="modal-title fw-bold"><i class="fa-solid fa-file-circle-plus me-2"></i> Registrar Nuevo Expediente</h5>
+          <small class="text-info">Registro presencial en ventanilla o documento interno institucional</small>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="formNuevoTramiteAdmin">
+        <div class="modal-body p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center bg-light border rounded-3 p-2 px-3 mb-3 gap-2">
+            <span class="small text-muted"><i class="fa-solid fa-circle-info text-primary me-1"></i> ¿Es un documento interno emitido por Administración?</span>
+            <button type="button" class="btn btn-sm btn-outline-primary fw-semibold" id="btnAutocompletarInternoAdmin">
+              <i class="fa-solid fa-user-check me-1"></i> Usar mis datos (Documento Interno)
+            </button>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">DNI del Remitente *</label>
+              <input type="text" class="form-control" id="adminTramiteDni" maxlength="8" pattern="[0-9]{8}" required>
+            </div>
+            <div class="col-md-8">
+              <label class="form-label fw-semibold">Nombres y Apellidos *</label>
+              <input type="text" class="form-control" id="adminTramiteNombre" required>
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Correo Electrónico</label>
+              <input type="email" class="form-control" id="adminTramiteEmail">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Teléfono</label>
+              <input type="text" class="form-control" id="adminTramiteTelefono" maxlength="9">
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Tipo *</label>
+              <select class="form-select" id="adminTramiteTipo" required>
+                <option value="SOLICITUD" selected>Solicitud (FUT)</option>
+                <option value="OFICIO">Oficio</option>
+                <option value="MEMORANDUM">Memorándum</option>
+                <option value="INFORME">Informe</option>
+                <option value="CARTA">Carta</option>
+                <option value="CONSTANCIA">Constancia / Certificado</option>
+              </select>
+            </div>
+            <div class="col-md-5">
+              <label class="form-label fw-semibold">Oficina Destino *</label>
+              <select class="form-select" id="adminTramiteDestino" required></select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Prioridad</label>
+              <select class="form-select" id="adminTramitePrioridad">
+                <option value="BAJA">Baja</option>
+                <option value="MEDIA" selected>Media</option>
+                <option value="ALTA">Alta</option>
+                <option value="URGENTE">Urgente</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Asunto *</label>
+            <input type="text" class="form-control" id="adminTramiteAsunto" minlength="5" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Descripción</label>
+            <textarea class="form-control" id="adminTramiteDescripcion" rows="2"></textarea>
+          </div>
+          <div class="mb-1">
+            <label class="form-label fw-semibold">Documento Digitalizado (PDF o Imagen, máx. 10 MB)</label>
+            <input type="file" class="form-control" id="adminTramiteArchivo" accept=".pdf,.png,.jpg,.jpeg">
+          </div>
+        </div>
+        <div class="modal-footer border-0 bg-light">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary px-4 fw-semibold" id="btnGuardarNuevoTramiteAdmin">
+            <i class="fa-solid fa-paper-plane me-1"></i> Registrar y Generar Código
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CREAR / EDITAR USUARIO -->
+<div class="modal fade" id="modalUsuario" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header modal-header-navy border-0">
+        <h5 class="modal-title fw-bold" id="modalUsuarioTitle"><i class="fa-solid fa-user-plus me-2"></i> Nuevo Usuario</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="formUsuario">
+        <div class="modal-body p-4">
+          <input type="hidden" id="usuarioId">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Nombres *</label>
+              <input type="text" class="form-control" id="usuarioNombres" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Apellidos *</label>
+              <input type="text" class="form-control" id="usuarioApellidos" required>
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">DNI (8 dígitos) *</label>
+              <input type="text" class="form-control" id="usuarioDni" maxlength="8" pattern="[0-9]{8}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Teléfono</label>
+              <input type="text" class="form-control" id="usuarioTelefono" maxlength="9">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Correo Institucional / Personal *</label>
+            <input type="email" class="form-control" id="usuarioEmail" required>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Rol del Sistema *</label>
+              <select class="form-select" id="usuarioRol" required>
+                <option value="1">Administrador</option>
+                <option value="2">Mesa de Partes</option>
+                <option value="3" selected>Responsable de Área</option>
+                <option value="4">Solicitante / Estudiante</option>
+              </select>
+            </div>
+            <div class="col-md-6" id="grupoAreaUsuario">
+              <label class="form-label fw-semibold">Oficina Asignada</label>
+              <select class="form-select" id="usuarioArea"></select>
+            </div>
+          </div>
+          <div class="alert alert-info py-2 px-3 small mb-2" id="infoClaveDni">
+            <i class="fa-solid fa-key me-1"></i> <strong>Contraseña automática:</strong> La contraseña será su número de <strong>DNI</strong>.
+          </div>
+          <div class="form-check mt-2 d-none" id="grupoResetDni">
+            <input class="form-check-input" type="checkbox" id="checkResetDni">
+            <label class="form-check-label small fw-semibold text-primary" for="checkResetDni">
+              Restablecer contraseña a su número de DNI actual
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer border-0 bg-light">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary px-4" id="btnGuardarUsuario">Guardar Usuario</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CREAR / EDITAR ÁREA -->
+<div class="modal fade" id="modalArea" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header modal-header-navy border-0">
+        <h5 class="modal-title fw-bold" id="modalAreaTitle"><i class="fa-solid fa-building me-2"></i> Nueva Oficina</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="formArea">
+        <div class="modal-body p-4">
+          <input type="hidden" id="areaId">
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Siglas *</label>
+              <input type="text" class="form-control text-uppercase" id="areaSiglas" maxlength="10" required>
+            </div>
+            <div class="col-md-8">
+              <label class="form-label fw-semibold">Nombre de Oficina *</label>
+              <input type="text" class="form-control" id="areaNombre" required>
+            </div>
+          </div>
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Descripción</label>
+            <textarea class="form-control" id="areaDescripcion" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer border-0 bg-light">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary px-4">Guardar Oficina</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: DETALLE DE EXPEDIENTE -->
+<div class="modal fade" id="modalDetalleAdmin" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header modal-header-navy border-0">
+        <div>
+          <h5 class="modal-title fw-bold" id="detCodigo">EXPEDIENTE</h5>
+          <div class="small text-info" id="detSolicitante"></div>
+        </div>
+        <div class="d-flex align-items-center gap-2 ms-auto">
+          <span class="badge bg-light text-primary px-3 py-2 rounded-pill fw-semibold" id="detEstado"></span>
+          <button type="button" class="btn-close btn-close-white ms-2" data-bs-dismiss="modal"></button>
+        </div>
+      </div>
+      <div class="modal-body p-0">
+        <div class="row g-0">
+          <div class="col-md-5 border-end p-4 bg-light" style="max-height: 75vh; overflow-y: auto;">
+            <div class="bg-white p-3 rounded-3 border mb-3">
+              <h6 class="text-uppercase text-muted fw-bold" style="font-size: 0.7rem;">Asunto</h6>
+              <p class="fw-bold mb-1 text-dark" id="detAsunto"></p>
+              <p class="text-muted small mb-0" id="detDescripcion"></p>
+            </div>
+            <h6 class="fw-bold mb-3"><i class="fa-solid fa-timeline text-primary me-2"></i> Línea de Tiempo</h6>
+            <div class="timeline-container" id="detTimeline"></div>
+          </div>
+          <div class="col-md-7 p-4 d-flex flex-column" style="background-color: #eef2f6;">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 class="fw-bold mb-0"><i class="fa-solid fa-file-pdf text-danger me-2"></i> Visor de Documentos</h6>
+              <select class="form-select form-select-sm" id="detSelectDocs" style="width: auto; max-width: 280px;">
+                <option value="">Seleccione un documento...</option>
+              </select>
+            </div>
+            <div class="flex-grow-1 border rounded-3 bg-white d-flex align-items-center justify-content-center shadow-sm" style="min-height: 460px;">
+              <iframe id="detPdfViewer" src="" width="100%" height="460px" style="border: none; display: none;"></iframe>
+              <div id="detPdfPlaceholder" class="text-center text-muted p-4">
+                <i class="fa-regular fa-file-pdf fs-1 mb-2 text-secondary"></i>
+                <p class="mb-0">Seleccione un documento para previsualizar</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer bg-white border-top justify-content-between">
+        <div>
+          <button type="button" class="btn btn-light border me-1" data-bs-dismiss="modal">Cerrar</button>
+          <button type="button" class="btn btn-outline-dark" id="btnAdminImprimirCargo"><i class="fa-solid fa-print me-1"></i> Cargo</button>
+        </div>
+        <div class="d-flex flex-wrap gap-1">
+          <button type="button" class="btn btn-success" id="btnAdminDarCargo"><i class="fa-solid fa-stamp me-1"></i> Validar Cargo</button>
+          <button type="button" class="btn btn-warning" id="btnAdminObservar"><i class="fa-solid fa-triangle-exclamation me-1"></i> Observar</button>
+          <button type="button" class="btn btn-primary" id="btnAdminDerivar"><i class="fa-solid fa-share me-1"></i> Derivar</button>
+          <button type="button" class="btn btn-dark" id="btnAdminAtender"><i class="fa-solid fa-file-circle-check me-1"></i> Finalizar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: DERIVAR EXPEDIENTE (ADMIN) -->
+<div class="modal fade" id="modalDerivarAdmin" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header modal-header-navy border-0">
+        <div>
+          <h5 class="modal-title fw-bold"><i class="fa-solid fa-share me-2"></i> Derivar Expediente</h5>
+          <small class="text-info" id="adminDerivarCodigo"></small>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="mb-3">
+          <label class="fw-semibold mb-1">Oficina Destino *</label>
+          <select class="form-select" id="selectAdminAreaDerivar" required></select>
+        </div>
+        <div class="mb-3">
+          <label class="fw-semibold mb-1">Prioridad</label>
+          <select class="form-select" id="adminPrioridadDerivar">
+            <option value="BAJA">Baja</option>
+            <option value="MEDIA" selected>Media - Normal</option>
+            <option value="ALTA">Alta</option>
+            <option value="URGENTE">Urgente</option>
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="fw-semibold mb-1">Proveído / Instrucción</label>
+          <textarea class="form-control" id="adminProveidoDerivar" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer border-0 bg-light">
+        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary px-4" id="btnAdminConfirmarDerivar">Confirmar Derivación</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: FINALIZAR / ATENDER EXPEDIENTE (ADMIN) -->
+<div class="modal fade" id="modalAtenderAdmin" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header modal-header-navy border-0">
+        <div>
+          <h5 class="modal-title fw-bold"><i class="fa-solid fa-file-circle-check me-2"></i> Finalizar y Emitir Respuesta</h5>
+          <small class="text-info" id="adminAtenderCodigo"></small>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="mb-3">
+          <label class="fw-semibold mb-1">Documento de Respuesta (PDF / Imagen opcional)</label>
+          <input type="file" class="form-control" id="adminArchivoRespuesta" accept=".pdf,.png,.jpg,.jpeg">
+        </div>
+        <div class="mb-2">
+          <label class="fw-semibold mb-1">Proveído / Mensaje al Solicitante *</label>
+          <textarea class="form-control" id="adminObservacionAtender" rows="3" required></textarea>
+        </div>
+      </div>
+      <div class="modal-footer border-0 bg-light">
+        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-success px-4" id="btnAdminConfirmarAtender">Emitir y Finalizar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container-custom">
+  <div id="adminToast" class="toast align-items-center text-bg-primary border-0 shadow-lg" role="alert">
+    <div class="d-flex">
+      <div class="toast-body fw-medium" id="adminToastMsg">Operación completada</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

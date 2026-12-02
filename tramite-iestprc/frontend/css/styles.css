@@ -1,0 +1,812 @@
+/* ==========================================================================
+   SISTEMA DE TRÁMITE DOCUMENTARIO - IESTP "RAMÓN COPAJA" (TARATA)
+   Hoja de Estilos Institucional Unificada
+   ========================================================================== */
+
+:root {
+  --navy-950: #071120;
+  --navy-900: #0b192c;
+  --navy-800: #132847;
+  --blue-700: #1d4ed8;
+  --blue-600: #2563eb;
+  --blue-500: #3b82f6;
+  --blue-50: #eff6ff;
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-500: #64748b;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-900: #0f172a;
+}
+
+/* --------------------------------------------------------------------------
+   1. ESTILOS PÚBLICOS Y ACCESO (index.html y login.html - Glassmorphism)
+   -------------------------------------------------------------------------- */
+body.auth-page,
+body.public-page {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 100vh;
+  margin: 0;
+  background-color: #e2e8f0;
+  background-image: url('../img/fondo-instituto.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow-x: hidden;
+}
+
+body.auth-page {
+  align-items: center;
+  justify-content: center;
+}
+
+body.public-page {
+  background-attachment: fixed;
+}
+
+.mobile-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 1;
+}
+
+@media (max-width: 991.98px) {
+  .mobile-overlay {
+    display: block;
+  }
+}
+
+.login-wrapper {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  position: relative;
+  z-index: 2;
+}
+
+@media (min-width: 992px) {
+  .login-wrapper {
+    justify-content: flex-end;
+    padding-right: 8%;
+  }
+}
+
+.glass-card {
+  width: 100%;
+  max-width: 440px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 1.5rem;
+  box-shadow: 0 20px 50px rgba(29, 78, 216, 0.14);
+  padding: 2.25rem 2rem;
+  transition: transform 0.3s ease;
+}
+
+
+/* Pestañas superiores Estudiante | Externo | Interno */
+.role-tabs-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 6px;
+  border-radius: 1.15rem 1.15rem 0 0;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-bottom: none;
+}
+
+.role-tab-btn {
+  border: none;
+  background: transparent;
+  color: var(--slate-600);
+  font-weight: 700;
+  font-size: 0.82rem;
+  padding: 0.62rem 0.5rem;
+  border-radius: 0.85rem;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.role-tab-btn:hover {
+  color: var(--blue-700);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.role-tab-btn.active {
+  background: #ffffff;
+  color: var(--blue-700);
+  box-shadow: 0 4px 12px rgba(29, 78, 216, 0.14);
+}
+
+.glass-card-tabbed {
+  max-width: 450px;
+  border-radius: 0 0 1.5rem 1.5rem;
+}
+
+.glass-card-consulta {
+  width: 100%;
+  max-width: 780px;
+  background: rgba(255, 255, 255, 0.90);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 1.5rem;
+  box-shadow: 0 20px 50px rgba(29, 78, 216, 0.15);
+  padding: 2.5rem 2.25rem;
+}
+
+.topbar-glass {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+  padding: 0.85rem 0;
+}
+
+.topbar-glass .navbar-brand {
+  color: var(--slate-900) !important;
+}
+
+.topbar-glass .navbar-brand small {
+  color: var(--blue-700) !important;
+  font-weight: 600;
+}
+
+.topbar-glass .btn-outline-light {
+  color: var(--slate-700);
+  border-color: var(--slate-200);
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.topbar-glass .btn-outline-light:hover {
+  background: var(--blue-50);
+  color: var(--blue-700);
+  border-color: #bfdbfe;
+}
+
+.instituto-logo {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  margin-bottom: 0.75rem;
+  filter: drop-shadow(0 4px 10px rgba(29, 78, 216, 0.15));
+}
+
+.logo-mini {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.badge-intranet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--blue-50);
+  color: var(--blue-700);
+  border: 1px solid #dbeafe;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.35rem 0.9rem;
+  border-radius: 50rem;
+  letter-spacing: 0.3px;
+  margin-bottom: 0.65rem;
+}
+
+.login-title {
+  font-weight: 800;
+  color: var(--slate-900);
+  font-size: 1.45rem;
+  letter-spacing: -0.4px;
+  margin-bottom: 0.25rem;
+}
+
+.login-subtitle {
+  color: var(--slate-500);
+  font-size: 0.85rem;
+  margin-bottom: 1.5rem;
+}
+
+.form-label-custom {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--slate-700);
+  margin-bottom: 0.4rem;
+}
+
+.input-group-modern {
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 1.5px solid var(--slate-200);
+  background-color: #ffffff;
+  transition: all 0.2s ease;
+}
+
+.input-group-modern:focus-within {
+  border-color: var(--blue-700);
+  box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.12);
+}
+
+.input-group-modern .input-group-text {
+  background-color: transparent;
+  border: none;
+  color: var(--slate-500);
+  padding-left: 1rem;
+  padding-right: 0.5rem;
+}
+
+.input-group-modern .form-control {
+  border: none;
+  box-shadow: none;
+  font-size: 0.92rem;
+  padding: 0.72rem 0.75rem;
+  color: var(--slate-900);
+  background-color: transparent;
+}
+
+.input-group-modern .form-control::placeholder {
+  color: #94a3b8;
+}
+
+.btn-toggle-pass {
+  background: transparent;
+  border: none;
+  color: var(--slate-500);
+  padding: 0 1rem;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.btn-toggle-pass:hover {
+  color: var(--blue-700);
+}
+
+.btn-login-gradient {
+  background: linear-gradient(135deg, var(--blue-600) 0%, var(--blue-700) 100%);
+  border: none;
+  border-radius: 0.75rem;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 0.8rem 1.25rem;
+  letter-spacing: 0.2px;
+  box-shadow: 0 10px 20px -5px rgba(29, 78, 216, 0.35);
+  transition: all 0.25s ease;
+}
+
+.btn-login-gradient:hover {
+  background: linear-gradient(135deg, var(--blue-700) 0%, #1e40af 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -5px rgba(30, 64, 175, 0.45);
+  color: #ffffff;
+}
+
+.footer-links {
+  margin-top: 1.4rem;
+  padding-top: 1rem;
+  border-top: 1px dashed #cbd5e1;
+  font-size: 0.8rem;
+  color: var(--slate-500);
+  text-align: center;
+}
+
+#errorMsg:empty {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   2. PANELES INTERNOS (Admin, Área/Mesa de Partes y Solicitante)
+   -------------------------------------------------------------------------- */
+body.dashboard-page {
+  background-color: #f3f6fb;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.9rem;
+  color: var(--slate-900);
+  overflow-x: hidden;
+}
+
+.sidebar {
+  height: 100vh;
+  background: linear-gradient(180deg, var(--navy-950) 0%, var(--navy-900) 55%, var(--navy-800) 100%);
+  color: #ffffff;
+  width: 270px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1050;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 4px 0 24px rgba(7, 17, 32, 0.14);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar .logo-area {
+  padding: 22px 22px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.brand-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--blue-500), var(--blue-700));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+}
+
+.sidebar-nav {
+  padding: 14px 12px;
+  flex-grow: 1;
+  overflow-y: auto;
+}
+
+.sidebar-section-label {
+  padding: 16px 14px 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slate-500);
+}
+
+.sidebar a.nav-link-item {
+  color: #cbd5e1;
+  text-decoration: none;
+  padding: 11px 14px;
+  margin-bottom: 4px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 500;
+  font-size: 0.88rem;
+  border-left: 3px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.sidebar a.nav-link-item:hover {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+  transform: translateX(2px);
+}
+
+.sidebar a.nav-link-item.active {
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.28) 0%, rgba(37, 99, 235, 0.08) 100%);
+  color: #ffffff;
+  font-weight: 600;
+  border-left: 3px solid var(--blue-500);
+  box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.22);
+}
+
+.sidebar a.nav-link-item.active i {
+  color: #60a5fa;
+}
+
+.sidebar .user-profile {
+  margin-top: auto;
+  width: 100%;
+  padding: 14px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(7, 17, 32, 0.65);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(2px);
+  z-index: 1040;
+}
+
+.sidebar-backdrop.show {
+  display: block;
+}
+
+.main-content {
+  margin-left: 270px;
+  width: calc(100% - 270px);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 991.98px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.show { transform: translateX(0); }
+  .main-content { margin-left: 0; width: 100%; }
+}
+
+.topbar {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  border-bottom: 1px solid var(--slate-200);
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.search-bar {
+  background: var(--slate-50);
+  border: 1px solid var(--slate-200);
+  border-radius: 10px;
+  padding: 7px 14px;
+  width: 360px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--slate-500);
+  transition: all 0.2s ease;
+}
+
+.search-bar:focus-within {
+  background: #ffffff;
+  border-color: var(--blue-500);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+}
+
+.search-bar input {
+  border: none;
+  background: transparent;
+  outline: none;
+  width: 100%;
+  font-size: 0.88rem;
+  color: var(--slate-900);
+}
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+  background: var(--slate-50);
+  border: 1px solid var(--slate-200);
+}
+
+.user-chip-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--navy-800), var(--blue-600));
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+}
+
+.kpi-card {
+  background: #ffffff;
+  border: 1px solid var(--slate-200);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 100%;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+}
+
+.kpi-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--slate-500);
+  margin-bottom: 4px;
+}
+
+.kpi-value {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--slate-900);
+  line-height: 1.1;
+  margin: 0;
+}
+
+.kpi-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.kpi-total .kpi-icon { background: #e2e8f0; color: #334155; }
+.kpi-nuevo .kpi-icon { background: #dbeafe; color: #1d4ed8; }
+.kpi-proceso .kpi-icon { background: #e0f2fe; color: #0284c7; }
+.kpi-vencer .kpi-icon { background: #ffedd5; color: #ea580c; }
+.kpi-atendido .kpi-icon { background: #dcfce7; color: #15803d; }
+
+.card-table {
+  background: #ffffff;
+  border: 1px solid var(--slate-200);
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+  overflow: hidden;
+}
+
+.filter-select {
+  border: 1px solid var(--slate-200);
+  border-radius: 10px;
+  padding: 7px 34px 7px 14px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--slate-700);
+  background-color: #ffffff;
+  min-width: 185px;
+  cursor: pointer;
+}
+
+.table { font-size: 0.9rem; }
+.table thead th {
+  background: var(--slate-50);
+  color: var(--slate-500);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.72rem;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--slate-200);
+  white-space: nowrap;
+}
+.table tbody td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--slate-100);
+  vertical-align: middle;
+}
+.table tbody tr:hover { background-color: #f8fbff; }
+
+.avatar-iniciales {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 0.82rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.avatar-admin { background: #fee2e2; color: #b91c1c; }
+.avatar-mp { background: #dbeafe; color: #1d4ed8; }
+.avatar-resp { background: #e0e7ff; color: #3730a3; }
+.avatar-sol { background: #e2e8f0; color: #334155; }
+
+.badge-pill-custom {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.badge-rol-admin { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+.badge-rol-mp { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+.badge-rol-resp { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
+.badge-rol-sol { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+.btn-action-icon {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid var(--slate-200);
+  background: #ffffff;
+  transition: all 0.18s ease;
+}
+
+.btn-action-icon:hover {
+  background: var(--blue-50);
+  border-color: var(--blue-500);
+  transform: translateY(-1px);
+}
+
+.section-fade { animation: fadeSlideIn 0.25s ease-out; }
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.timeline-container { position: relative; padding-left: 16px; margin-top: 12px; }
+.timeline-container::before { content: ''; position: absolute; top: 4px; bottom: 4px; left: 5px; width: 2px; background: #cbd5e1; }
+.box-info { background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 10px; padding: 14px; margin-bottom: 16px; }
+.destino-card { border: 2px solid var(--blue-500); border-radius: 10px; padding: 14px; background: var(--blue-50); position: relative; }
+.modal-header-navy { background: linear-gradient(135deg, var(--navy-900), var(--navy-800)); color: #ffffff; }
+.modal-content { border-radius: 16px; overflow: hidden; }
+.toast-container-custom { position: fixed; bottom: 24px; right: 24px; z-index: 1090; }
+
+
+
+/* ==========================================================================
+   AJUSTES RESPONSIVE GLOBALES (MÓVILES Y TABLETS)
+   ========================================================================== */
+
+/* Evitar desbordamiento horizontal global */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* Hacer que todas las tablas tengan scroll horizontal suave en celular */
+.table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 768px) {
+  /* Ajustar márgenes y contenedores principales */
+  .container, .container-fluid {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  /* Títulos principales más compactos en celular */
+  h1, .h1 { font-size: 1.5rem !important; }
+  h2, .h2 { font-size: 1.25rem !important; }
+
+  /* Barra de navegación superior */
+  .navbar-brand {
+    font-size: 0.95rem !important;
+    white-space: normal;
+  }
+
+  /* Tablas compactas en pantallas chicas */
+  .table th, .table td {
+    font-size: 0.82rem !important;
+    padding: 0.5rem 0.45rem !important;
+    white-space: nowrap;
+  }
+
+  /* Permitir que la columna de asunto o denominación haga salto de línea */
+  .table td:nth-child(2),
+  .table td:nth-child(3) {
+    white-space: normal;
+    min-width: 160px;
+  }
+
+  /* Visor PDF embebido en modales o paneles */
+  iframe, embed, object {
+    height: 350px !important;
+    max-width: 100%;
+  }
+
+  /* Botones de cabecera en paneles apilados cómodamente */
+  .d-flex.justify-content-between {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+}
+
+
+/* ==========================================================================
+   BARRA DE DESPLAZAMIENTO (SCROLLBAR) MODERNA Y ADAPTABILIDAD DE MODALES
+   ========================================================================== */
+
+/* 1. Estilo de la línea para subir y bajar (Chrome, Edge, Brave, Safari) */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* 2. Garantizar que los modales nunca se corten en pantallas de laptop (1366x768) */
+.modal-dialog {
+  max-height: 92vh;
+  margin: 1rem auto;
+}
+
+.modal-content {
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-body {
+  overflow-y: auto !important;
+  max-height: 72vh;
+}
+
+
+/* ==========================================================================
+   BARRA DE DESPLAZAMIENTO (SCROLLBAR) MODERNA Y ADAPTABILIDAD DE MODALES
+   ========================================================================== */
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* Ajuste exacto para pantallas de laptop (1366x768) */
+.modal-dialog {
+  max-height: 90vh;
+  margin: 0.75rem auto;
+}
+
+.modal-content {
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-body {
+  overflow-y: auto !important;
+  max-height: 68vh !important;
+  padding-bottom: 1.75rem !important; /* Espacio de respiro para que los botones suban completo */
+}
+
+.modal-footer {
+  flex-shrink: 0;
+  background: #fff;
+  z-index: 2;
+}
