@@ -2,6 +2,7 @@ import { supabaseAdmin, supabaseForToken } from '../config/supabase.js';
 
 const PERFIL_SELECT = `
   id, nombres, apellidos, dni, email, telefono, rol_id, area_id, activo,
+  tipo_solicitante, carrera,
   rol:rol(id, nombre),
   area:area(id, nombre, siglas)
 `;
