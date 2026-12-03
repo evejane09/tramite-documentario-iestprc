@@ -4,6 +4,7 @@ import { requireAuth } from '../middlewares/auth.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 const router = Router();
+const DOMINIO_INSTITUCIONAL = '@iestpramoncopaja.edu.pe';
 
 const PERFIL_SELECT = `
   id, nombres, apellidos, dni, email, telefono, rol_id, area_id, activo,
@@ -14,22 +15,34 @@ const PERFIL_SELECT = `
 
 // POST /api/auth/register
 router.post('/register', asyncHandler(async (req, res) => {
-  const { email, password, nombres, apellidos, dni, telefono } = req.body;
-  if (!email || !password || !nombres || !apellidos) {
-    return res.status(400).json({ error: 'email, password, nombres y apellidos son obligatorios' });
+  const { email, password, nombres, apellidos, dni, telefono, tipo_solicitante } = req.body;
+  const emailNorm = (email || '').trim().toLowerCase();
+  const tipoSolicitado = (tipo_solicitante || 'EXTERNO').toUpperCase();
+
+  if (!emailNorm || !password || !nombres || !apellidos || !dni) {
+    return res.status(400).json({ error: 'Nombres, apellidos, DNI, correo y contraseña son obligatorios' });
   }
-  if (password.length < 6) {
-    return res.status(400).json({ error: 'La contrasena debe tener al menos 6 caracteres' });
-  }
-  if (dni && !/^\d{8}$/.test(dni)) {
-    return res.status(400).json({ error: 'DNI debe tener 8 digitos' });
+  if (!/^\d{8}$/.test(dni)) {
+    return res.status(400).json({ error: 'El DNI debe tener exactamente 8 dígitos numéricos' });
   }
 
-  // Verificar si el DNI pertenece al padrón de estudiantes del IESTP Ramón Copaja
-  let tipoSolicitante = 'EXTERNO';
+  let tipoFinal = 'EXTERNO';
   let carreraEstudiante = null;
 
-  if (dni) {
+  if (tipoSolicitado === 'ESTUDIANTE') {
+    // 1. Validar correo institucional obligatorio para estudiantes
+    if (!emailNorm.endsWith(DOMINIO_INSTITUCIONAL)) {
+      return res.status(400).json({
+        error: `Los estudiantes deben registrarse con su correo institucional (${DOMINIO_INSTITUCIONAL})`
+      });
+    }
+    // 2. Exigir contraseña institucional robusta (mínimo 8 caracteres, letras y números)
+    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+      return res.status(400).json({
+        error: 'La contraseña de estudiante debe tener mínimo 8 caracteres, incluyendo letras y números'
+      });
+    }
+    // 3. Verificar DNI en el padrón de estudiantes del IESTP Ramón Copaja
     const { data: alumnoPadron } = await supabaseAdmin
       .from('padron_estudiantes')
       .select('dni, carrera, activo')
@@ -37,25 +50,39 @@ router.post('/register', asyncHandler(async (req, res) => {
       .eq('activo', true)
       .maybeSingle();
 
-    if (alumnoPadron) {
-      tipoSolicitante = 'ESTUDIANTE';
-      carreraEstudiante = alumnoPadron.carrera;
+    if (!alumnoPadron) {
+      return res.status(403).json({
+        error: 'El DNI ingresado no figura activo en el padrón de estudiantes del IESTP Ramón Copaja'
+      });
+    }
+
+    tipoFinal = 'ESTUDIANTE';
+    carreraEstudiante = alumnoPadron.carrera;
+  } else {
+    // Usuario Externo / Ciudadano: prohibir usar dominio institucional del IESTP
+    if (emailNorm.endsWith(DOMINIO_INSTITUCIONAL)) {
+      return res.status(400).json({
+        error: 'Los correos institucionales son exclusivos para estudiantes y personal del IESTP. Usa un correo personal.'
+      });
+    }
+    if (password.length < 6) {
+      return res.status(400).json({ error: 'La contraseña debe tener al menos 6 caracteres' });
     }
   }
 
   const { data, error } = await supabaseAdmin.auth.admin.createUser({
-    email,
+    email: emailNorm,
     password,
     email_confirm: true,
-    user_metadata: { nombres, apellidos, dni: dni || null, telefono: telefono || null }
+    user_metadata: { nombres, apellidos, dni, telefono: telefono || null }
   });
   if (error) return res.status(400).json({ error: error.message });
 
-  // Actualizar la clasificación institucional (ESTUDIANTE vs EXTERNO) en public.usuario
+  // Guardar clasificación (ESTUDIANTE o EXTERNO) en public.usuario
   await supabaseAdmin
     .from('usuario')
     .update({
-      tipo_solicitante: tipoSolicitante,
+      tipo_solicitante: tipoFinal,
       carrera: carreraEstudiante
     })
     .eq('id', data.user.id);
@@ -68,19 +95,21 @@ router.post('/register', asyncHandler(async (req, res) => {
 
   res.status(201).json({
     user: perfil,
-    verificado_como: tipoSolicitante
+    verificado_como: tipoFinal
   });
 }));
 
 // POST /api/auth/login
 router.post('/login', asyncHandler(async (req, res) => {
-  const { email, password } = req.body;
-  if (!email || !password) {
-    return res.status(400).json({ error: 'email y password son obligatorios' });
+  const { email, password, tipo_acceso } = req.body;
+  const emailNorm = (email || '').trim().toLowerCase();
+
+  if (!emailNorm || !password) {
+    return res.status(400).json({ error: 'Correo y contraseña son obligatorios' });
   }
 
-  const { data, error } = await supabaseAdmin.auth.signInWithPassword({ email, password });
-  if (error) return res.status(401).json({ error: 'Credenciales invalidas' });
+  const { data, error } = await supabaseAdmin.auth.signInWithPassword({ email: emailNorm, password });
+  if (error) return res.status(401).json({ error: 'Credenciales inválidas' });
 
   const { data: perfil } = await supabaseAdmin
     .from('usuario')
@@ -90,6 +119,31 @@ router.post('/login', asyncHandler(async (req, res) => {
 
   if (!perfil) return res.status(403).json({ error: 'Perfil no encontrado' });
   if (!perfil.activo) return res.status(403).json({ error: 'Usuario inactivo' });
+
+  const rolId = Number(perfil.rol_id);
+  const canal = (tipo_acceso || '').toLowerCase();
+
+  // Bloqueo estricto en el servidor según el canal de ingreso
+  if (canal === 'interno' && rolId === 4) {
+    return res.status(403).json({
+      error: 'Acceso denegado: Esta cuenta no pertenece al personal administrativo interno.'
+    });
+  }
+  if ((canal === 'estudiante' || canal === 'externo') && [1, 2, 3].includes(rolId)) {
+    return res.status(403).json({
+      error: 'Acceso denegado: El personal interno debe ingresar exclusivamente por la pestaña "Interno".'
+    });
+  }
+  if (canal === 'estudiante' && (perfil.tipo_solicitante || '').toUpperCase() !== 'ESTUDIANTE') {
+    return res.status(403).json({
+      error: 'Esta cuenta está registrada como Usuario Externo. Ingresa por la pestaña "Externo".'
+    });
+  }
+  if (canal === 'externo' && (perfil.tipo_solicitante || '').toUpperCase() === 'ESTUDIANTE') {
+    return res.status(403).json({
+      error: 'Esta cuenta está registrada como Estudiante IESTPRC. Ingresa por la pestaña "Estudiante".'
+    });
+  }
 
   res.json({
     access_token: data.session.access_token,
