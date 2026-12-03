@@ -490,14 +490,14 @@
 
 <!-- MODAL: CREAR / EDITAR USUARIO -->
 <div class="modal fade" id="modalUsuario" tabindex="-1">
-  <div class="modal-dialog">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content border-0 shadow-lg">
       <div class="modal-header modal-header-navy border-0">
         <h5 class="modal-title fw-bold" id="modalUsuarioTitle"><i class="fa-solid fa-user-plus me-2"></i> Nuevo Usuario</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
-      <form id="formUsuario">
-        <div class="modal-body p-4">
+      <form id="formUsuario" class="d-flex flex-column" style="min-height: 0; overflow: hidden;">
+        <div class="modal-body p-4" style="max-height: 70vh; overflow-y: auto;">
           <input type="hidden" id="usuarioId">
           <div class="row g-3 mb-3">
             <div class="col-md-6">
@@ -536,6 +536,23 @@
             <div class="col-md-6" id="grupoAreaUsuario">
               <label class="form-label fw-semibold">Oficina Asignada</label>
               <select class="form-select" id="usuarioArea"></select>
+            </div>
+          </div>
+          <div class="row g-3 mb-3" id="grupoTipoSolicitante">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Tipo de Solicitante *</label>
+              <select class="form-select" id="usuarioTipoSolicitante">
+                <option value="ESTUDIANTE">Estudiante IESTPRC</option>
+                <option value="EXTERNO">Externo / Ciudadano</option>
+              </select>
+            </div>
+       <div class="col-md-6">
+              <label class="form-label fw-semibold">Programa de Estudios</label>
+              <select class="form-select" id="usuarioCarrera">
+                <option value="">-- Ninguno / No aplica --</option>
+                <option value="Arquitectura de Plataformas y Servicios de Tecnologías de la Información">Arquitectura de Plataformas y Servicios de Tecnologías de la Información (APSTI)</option>
+                <option value="Contabilidad">Contabilidad</option>
+              </select>
             </div>
           </div>
           <div class="alert alert-info py-2 px-3 small mb-2" id="infoClaveDni">
