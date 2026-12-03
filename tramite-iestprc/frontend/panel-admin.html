@@ -401,7 +401,7 @@
 
 <!-- MODAL: REGISTRAR NUEVO TRÁMITE -->
 <div class="modal fade" id="modalNuevoTramiteAdmin" tabindex="-1">
-  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content border-0 shadow-lg">
       <div class="modal-header modal-header-navy border-0">
         <div>
@@ -410,8 +410,8 @@
         </div>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
-      <form id="formNuevoTramiteAdmin">
-        <div class="modal-body p-4">
+      <form id="formNuevoTramiteAdmin" class="d-flex flex-column" style="min-height: 0; overflow: hidden;">
+        <div class="modal-body p-4" style="max-height: 68vh; overflow-y: auto;">
           <div class="d-flex flex-wrap justify-content-between align-items-center bg-light border rounded-3 p-2 px-3 mb-3 gap-2">
             <span class="small text-muted"><i class="fa-solid fa-circle-info text-primary me-1"></i> ¿Es un documento interno emitido por Administración?</span>
             <button type="button" class="btn btn-sm btn-outline-primary fw-semibold" id="btnAutocompletarInternoAdmin">
