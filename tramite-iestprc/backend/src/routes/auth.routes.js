@@ -162,4 +162,43 @@ router.get('/me', requireAuth, (req, res) => res.json({ user: req.auth.perfil })
 // POST /api/auth/logout
 router.post('/logout', requireAuth, (req, res) => res.json({ ok: true }));
 
+
+// POST /api/auth/cambiar-password
+router.post('/cambiar-password', requireAuth, asyncHandler(async (req, res) => {
+  const { password_actual, password_nueva } = req.body;
+
+  if (!password_actual || !password_nueva) {
+    return res.status(400).json({ error: 'Debes ingresar tu contraseña actual y la nueva contraseña' });
+  }
+  if (password_nueva.length < 6) {
+    return res.status(400).json({ error: 'La nueva contraseña debe tener al menos 6 caracteres' });
+  }
+  if ((req.auth.perfil.tipo_solicitante || '').toUpperCase() === 'ESTUDIANTE') {
+    if (password_nueva.length < 8 || !/[A-Za-z]/.test(password_nueva) || !/\d/.test(password_nueva)) {
+      return res.status(400).json({
+        error: 'Para estudiantes, la nueva contraseña debe tener mínimo 8 caracteres con letras y números'
+      });
+    }
+  }
+
+  // Verificar que la contraseña actual sea correcta
+  const { error: checkErr } = await supabaseAdmin.auth.signInWithPassword({
+    email: req.auth.perfil.email,
+    password: password_actual
+  });
+  if (checkErr) {
+    return res.status(401).json({ error: 'La contraseña actual ingresada es incorrecta' });
+  }
+
+  // Actualizar contraseña en Supabase Auth
+  const { error: updateErr } = await supabaseAdmin.auth.admin.updateUserById(req.auth.user.id, {
+    password: password_nueva
+  });
+  if (updateErr) {
+    return res.status(400).json({ error: updateErr.message });
+  }
+
+  res.json({ ok: true, mensaje: 'Contraseña actualizada correctamente' });
+}));
+
 export default router;
