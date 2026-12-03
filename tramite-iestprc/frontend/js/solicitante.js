@@ -16,35 +16,23 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (usuarioSol.email) document.getElementById('tramiteEmail').value = usuarioSol.email;
   if (usuarioSol.telefono) document.getElementById('tramiteTelefono').value = usuarioSol.telefono;
 
-  // Detectar si es Estudiante IESTPRC (revisando múltiples propiedades posibles de la sesión)
-  const correoDetectado = (
-    usuarioSol.email ||
-    usuarioSol.correo ||
-    document.getElementById('tramiteEmail')?.value ||
-    ''
-  ).trim().toLowerCase();
-
+  // Detectar si es Estudiante IESTPRC leyendo usuarioSol.tipo_solicitante y usuarioSol.carrera
+  const correoDetectado = (usuarioSol.email || '').trim().toLowerCase();
   const esEstudiante =
     (usuarioSol.tipo_solicitante || '').toUpperCase() === 'ESTUDIANTE' ||
-    correoDetectado.endsWith('@iestpramoncopaja.edu.pe') ||
-    localStorage.getItem('loginTab') === 'estudiante';
+    correoDetectado.endsWith('@iestpramoncopaja.edu.pe');
 
-  const programaAsignado =
-    usuarioSol.area ||
-    usuarioSol.area_nombre ||
-    usuarioSol.oficina ||
-    usuarioSol.programa ||
-    'APSTI';
+  const carreraAsignada = usuarioSol.carrera || 'APSTI';
 
   if (esEstudiante) {
     const roleTopEl = document.getElementById('solRoleTop');
-    if (roleTopEl) roleTopEl.textContent = `Estudiante · ${programaAsignado}`;
+    if (roleTopEl) roleTopEl.textContent = `Estudiante · ${carreraAsignada}`;
 
     const filaAcad = document.getElementById('filaDatosAcademicos');
     if (filaAcad) filaAcad.classList.remove('d-none');
 
     const inputProg = document.getElementById('tramitePrograma');
-    if (inputProg) inputProg.value = programaAsignado;
+    if (inputProg) inputProg.value = carreraAsignada;
 
     const selectSem = document.getElementById('tramiteSemestre');
     if (selectSem) selectSem.required = true;
@@ -154,15 +142,17 @@ document.addEventListener('DOMContentLoaded', async () => {
       return notificar('El archivo supera el tamaño máximo permitido de 10 MB.', 'error');
     }
 
+    let programaEstudios = null;
+    let semestreAcademico = null;
     let descripcionTexto = document.getElementById('tramiteDescripcion').value.trim();
 
     if (esEstudiante) {
-      const progVal = document.getElementById('tramitePrograma')?.value || programaAsignado;
-      const semVal = document.getElementById('tramiteSemestre')?.value || '';
-      if (!semVal) {
+      programaEstudios = document.getElementById('tramitePrograma')?.value || carreraAsignada;
+      semestreAcademico = document.getElementById('tramiteSemestre')?.value || '';
+      if (!semestreAcademico) {
         return notificar('Por favor, seleccione su semestre académico (I al VI).', 'error');
       }
-      descripcionTexto = `[Programa: ${progVal} | Semestre: ${semVal}] ${descripcionTexto}`.trim();
+      descripcionTexto = `[Programa: ${programaEstudios} | Semestre: ${semestreAcademico}] ${descripcionTexto}`.trim();
     }
 
     const payload = {
@@ -174,7 +164,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       area_destino_id: Number(document.getElementById('tramiteAreaDestino').value || 1),
       asunto: document.getElementById('tramiteAsunto').value.trim(),
       descripcion: descripcionTexto || null,
-      prioridad: 'MEDIA'
+      prioridad: 'MEDIA',
+      programa_estudios: programaEstudios,
+      semestre: semestreAcademico
     };
 
     try {
@@ -217,6 +209,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       timeStyle: 'medium'
     });
 
+    const filaAcademicaCargo = (t.programa_estudios || t.semestre)
+      ? `<tr><td class="label">Programa / Semestre:</td><td>${t.programa_estudios || '-'} ${t.semestre ? `· ${t.semestre} Semestre` : ''}</td></tr>`
+      : '';
+
     const ventana = window.open('', '_blank', 'width=820,height=700');
     ventana.document.write(`
       <!DOCTYPE html>
@@ -249,6 +245,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           <tr><td class="label">Fecha y Hora de Ingreso:</td><td>${fechaFormateada}</td></tr>
           <tr><td class="label">Solicitante / Remitente:</td><td>${t.nombre_remitente}</td></tr>
           <tr><td class="label">Documento de Identidad (DNI):</td><td>${t.dni_remitente}</td></tr>
+          ${filaAcademicaCargo}
           <tr><td class="label">Tipo de Documento:</td><td>${t.tipo || 'SOLICITUD'}</td></tr>
           <tr><td class="label">Asunto:</td><td><strong>${t.asunto}</strong></td></tr>
           <tr><td class="label">Descripción:</td><td>${t.descripcion || 'Sin detalle adicional'}</td></tr>
