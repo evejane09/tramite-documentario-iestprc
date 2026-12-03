@@ -5,6 +5,7 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 
 const router = Router();
 const DOMINIO_INSTITUCIONAL = '@iestpramoncopaja.edu.pe';
+const REGEX_CORREO_ESTUDIANTE = /^[0-9]{8}@iestpramoncopaja\.edu\.pe$/;
 
 const PERFIL_SELECT = `
   id, nombres, apellidos, dni, email, telefono, rol_id, area_id, activo,
@@ -30,19 +31,17 @@ router.post('/register', asyncHandler(async (req, res) => {
   let carreraEstudiante = null;
 
   if (tipoSolicitado === 'ESTUDIANTE') {
-    // 1. Validar correo institucional obligatorio para estudiantes
-    if (!emailNorm.endsWith(DOMINIO_INSTITUCIONAL)) {
+    const correoEsperado = `${dni}${DOMINIO_INSTITUCIONAL}`;
+    if (emailNorm !== correoEsperado) {
       return res.status(400).json({
-        error: `Los estudiantes deben registrarse con su correo institucional (${DOMINIO_INSTITUCIONAL})`
+        error: `El correo institucional del estudiante debe ser exactamente: ${correoEsperado}`
       });
     }
-    // 2. Exigir contraseña institucional robusta (mínimo 8 caracteres, letras y números)
     if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
       return res.status(400).json({
         error: 'La contraseña de estudiante debe tener mínimo 8 caracteres, incluyendo letras y números'
       });
     }
-    // 3. Verificar DNI en el padrón de estudiantes del IESTP Ramón Copaja
     const { data: alumnoPadron } = await supabaseAdmin
       .from('padron_estudiantes')
       .select('dni, carrera, activo')
@@ -59,7 +58,6 @@ router.post('/register', asyncHandler(async (req, res) => {
     tipoFinal = 'ESTUDIANTE';
     carreraEstudiante = alumnoPadron.carrera;
   } else {
-    // Usuario Externo / Ciudadano: prohibir usar dominio institucional del IESTP
     if (emailNorm.endsWith(DOMINIO_INSTITUCIONAL)) {
       return res.status(400).json({
         error: 'Los correos institucionales son exclusivos para estudiantes y personal del IESTP. Usa un correo personal.'
@@ -78,7 +76,6 @@ router.post('/register', asyncHandler(async (req, res) => {
   });
   if (error) return res.status(400).json({ error: error.message });
 
-  // Guardar clasificación (ESTUDIANTE o EXTERNO) en public.usuario
   await supabaseAdmin
     .from('usuario')
     .update({
@@ -123,7 +120,6 @@ router.post('/login', asyncHandler(async (req, res) => {
   const rolId = Number(perfil.rol_id);
   const canal = (tipo_acceso || '').toLowerCase();
 
-  // Bloqueo estricto en el servidor según el canal de ingreso
   if (canal === 'interno' && rolId === 4) {
     return res.status(403).json({
       error: 'Acceso denegado: Esta cuenta no pertenece al personal administrativo interno.'
@@ -134,10 +130,17 @@ router.post('/login', asyncHandler(async (req, res) => {
       error: 'Acceso denegado: El personal interno debe ingresar exclusivamente por la pestaña "Interno".'
     });
   }
-  if (canal === 'estudiante' && (perfil.tipo_solicitante || '').toUpperCase() !== 'ESTUDIANTE') {
-    return res.status(403).json({
-      error: 'Esta cuenta está registrada como Usuario Externo. Ingresa por la pestaña "Externo".'
-    });
+  if (canal === 'estudiante') {
+    if ((perfil.tipo_solicitante || '').toUpperCase() !== 'ESTUDIANTE') {
+      return res.status(403).json({
+        error: 'Esta cuenta está registrada como Usuario Externo. Ingresa por la pestaña "Externo".'
+      });
+    }
+    if (!REGEX_CORREO_ESTUDIANTE.test(emailNorm)) {
+      return res.status(403).json({
+        error: 'El correo del estudiante debe tener el formato DNI@iestpramoncopaja.edu.pe.'
+      });
+    }
   }
   if (canal === 'externo' && (perfil.tipo_solicitante || '').toUpperCase() === 'ESTUDIANTE') {
     return res.status(403).json({

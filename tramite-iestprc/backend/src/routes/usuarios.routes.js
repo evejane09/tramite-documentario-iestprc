@@ -46,6 +46,8 @@ router.get('/', async (req, res) => {
         apellidos,
         email,
         telefono,
+        tipo_solicitante,
+        carrera,
         activo,
         created_at,
         rol:rol_id ( id, nombre ),
@@ -63,7 +65,18 @@ router.get('/', async (req, res) => {
 
 // 2. Crear un usuario (POST /api/usuarios) - Si password está vacío, usa su DNI
 router.post('/', async (req, res) => {
-  const { email, password, nombres, apellidos, dni, telefono, rol_id, area_id } = req.body;
+  const {
+    email,
+    password,
+    nombres,
+    apellidos,
+    dni,
+    telefono,
+    rol_id,
+    area_id,
+    tipo_solicitante,
+    carrera
+  } = req.body;
 
   if (!email || !nombres || !apellidos || !dni || !rol_id) {
     return res.status(400).json({ error: 'Faltan campos obligatorios (nombres, apellidos, DNI, correo y rol)' });
@@ -74,6 +87,30 @@ router.post('/', async (req, res) => {
     return res.status(400).json({ error: 'El DNI debe tener exactamente 8 dígitos numéricos' });
   }
 
+  const emailLimpio = email.trim().toLowerCase();
+  const rolNumerico = parseInt(rol_id, 10);
+  const tipoSolFinal = rolNumerico === 4
+    ? ((tipo_solicitante || 'ESTUDIANTE').toUpperCase() === 'ESTUDIANTE' ? 'ESTUDIANTE' : 'EXTERNO')
+    : 'EXTERNO';
+  const carreraFinal = (rolNumerico === 4 && tipoSolFinal === 'ESTUDIANTE' && carrera)
+    ? String(carrera).trim()
+    : null;
+
+  // Validar dominio institucional si es personal interno
+  if ([1, 2, 3].includes(rolNumerico) && !emailLimpio.endsWith('@iestpramoncopaja.edu.pe')) {
+    return res.status(400).json({ error: 'El personal interno debe tener correo institucional (@iestpramoncopaja.edu.pe)' });
+  }
+
+  // Validar formato exacto DNI@iestpramoncopaja.edu.pe si es Estudiante
+  if (rolNumerico === 4 && tipoSolFinal === 'ESTUDIANTE') {
+    const correoEsperado = `${dniLimpio}@iestpramoncopaja.edu.pe`;
+    if (emailLimpio !== correoEsperado) {
+      return res.status(400).json({
+        error: `El correo institucional del estudiante debe ser exactamente: ${correoEsperado}`
+      });
+    }
+  }
+
   // Si no se envía contraseña o es vacía, se asigna el DNI como contraseña por defecto
   const passwordFinal = (password && String(password).trim().length >= 6)
     ? String(password).trim()
@@ -81,7 +118,7 @@ router.post('/', async (req, res) => {
 
   try {
     const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
-      email: email.trim().toLowerCase(),
+      email: emailLimpio,
       password: passwordFinal,
       email_confirm: true,
       user_metadata: {
@@ -96,7 +133,6 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ error: authError.message });
     }
 
-    const rolNumerico = parseInt(rol_id, 10);
     const areaNumerica = (rolNumerico === 4 || !area_id) ? null : parseInt(area_id, 10);
 
     const { error: dbError } = await supabaseAdmin
@@ -108,12 +144,27 @@ router.post('/', async (req, res) => {
         nombres: nombres.trim(),
         apellidos: apellidos.trim(),
         dni: dniLimpio,
-        email: email.trim().toLowerCase(),
+        email: emailLimpio,
         telefono: telefono ? String(telefono).trim() : null,
+        tipo_solicitante: tipoSolFinal,
+        carrera: carreraFinal,
         activo: true
       });
 
     if (dbError) throw dbError;
+
+    // Sincronizar en padron_estudiantes si es Estudiante IESTPRC
+    if (rolNumerico === 4 && tipoSolFinal === 'ESTUDIANTE') {
+      await supabaseAdmin
+        .from('padron_estudiantes')
+        .upsert({
+          dni: dniLimpio,
+          nombres: nombres.trim(),
+          apellidos: apellidos.trim(),
+          carrera: carreraFinal || 'Arquitectura de Plataformas y Servicios de Tecnologías de la Información',
+          activo: true
+        }, { onConflict: 'dni' });
+    }
 
     return res.status(201).json({
       ok: true,
@@ -129,7 +180,19 @@ router.post('/', async (req, res) => {
 // 3. Actualizar usuario (PUT /api/usuarios/:id) - Permite resetear clave a DNI opcionalmente
 router.put('/:id', async (req, res) => {
   const { id } = req.params;
-  const { nombres, apellidos, dni, telefono, rol_id, area_id, activo, password, resetear_a_dni } = req.body;
+  const {
+    nombres,
+    apellidos,
+    dni,
+    telefono,
+    rol_id,
+    area_id,
+    tipo_solicitante,
+    carrera,
+    activo,
+    password,
+    resetear_a_dni
+  } = req.body;
 
   try {
     const updatesDb = {};
@@ -147,8 +210,19 @@ router.put('/:id', async (req, res) => {
       const rolNum = parseInt(rol_id, 10);
       updatesDb.rol_id = rolNum;
       updatesDb.area_id = (rolNum === 4 || !area_id) ? null : parseInt(area_id, 10);
-    } else if (area_id !== undefined) {
-      updatesDb.area_id = area_id ? parseInt(area_id, 10) : null;
+
+      if (rolNum === 4) {
+        const tipoFinal = (tipo_solicitante || 'ESTUDIANTE').toUpperCase() === 'ESTUDIANTE' ? 'ESTUDIANTE' : 'EXTERNO';
+        updatesDb.tipo_solicitante = tipoFinal;
+        updatesDb.carrera = (tipoFinal === 'ESTUDIANTE' && carrera) ? String(carrera).trim() : null;
+      } else {
+        updatesDb.tipo_solicitante = 'EXTERNO';
+        updatesDb.carrera = null;
+      }
+    } else {
+      if (area_id !== undefined) updatesDb.area_id = area_id ? parseInt(area_id, 10) : null;
+      if (tipo_solicitante !== undefined) updatesDb.tipo_solicitante = tipo_solicitante;
+      if (carrera !== undefined) updatesDb.carrera = carrera ? String(carrera).trim() : null;
     }
     if (activo !== undefined) updatesDb.activo = Boolean(activo);
 
