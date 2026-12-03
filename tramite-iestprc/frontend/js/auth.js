@@ -38,6 +38,8 @@ function redirigirSegunRol(rolId) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  const DOMINIO_IESTP = '@iestpramoncopaja.edu.pe';
+
   // 1. Cambio visual de pestañas: Estudiante | Externo | Interno
   const tabButtons = document.querySelectorAll('.role-tab-btn');
   const tipoInput = document.getElementById('tipoUsuarioSeleccionado');
@@ -61,16 +63,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (tipo === 'estudiante') {
         badgeTipo.innerHTML = '<i class="fa-solid fa-user-graduate"></i> Acceso Estudiantes · Mesa de Partes';
-        subtitulo.textContent = 'Ingresa con tu correo institucional y contraseña';
+        subtitulo.textContent = 'Ingresa con tu correo institucional (@iestpramoncopaja.edu.pe)';
         labelEmail.textContent = 'Correo Institucional';
         inputEmail.placeholder = 'estudiante@iestpramoncopaja.edu.pe';
-        bloqueRegistroExterno?.classList.add('d-none');
+        bloqueRegistroExterno?.classList.remove('d-none');
         bloqueNotaEstudiante?.classList.remove('d-none');
       } else if (tipo === 'externo') {
         badgeTipo.innerHTML = '<i class="fa-solid fa-user-tie"></i> Usuario Externo / Ciudadano';
-        subtitulo.textContent = 'Ingresa con tu correo registrado o crea una cuenta nueva';
-        labelEmail.textContent = 'Correo Electrónico';
-        inputEmail.placeholder = 'ciudadano@correo.com';
+        subtitulo.textContent = 'Ingresa con tu correo personal registrado o crea una cuenta nueva';
+        labelEmail.textContent = 'Correo Electrónico Personal';
+        inputEmail.placeholder = 'ciudadano@gmail.com';
         bloqueRegistroExterno?.classList.remove('d-none');
         bloqueNotaEstudiante?.classList.add('d-none');
       } else if (tipo === 'interno') {
@@ -102,31 +104,35 @@ document.addEventListener('DOMContentLoaded', () => {
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      const email = document.getElementById('email').value.trim();
+      const email = document.getElementById('email').value.trim().toLowerCase();
       const password = document.getElementById('password').value;
       const tipoSeleccionado = document.getElementById('tipoUsuarioSeleccionado')?.value || 'estudiante';
       const errorDiv = document.getElementById('errorMsg');
       const btn = document.getElementById('btnLogin');
 
       try {
+        // Validación rápida de dominio antes de consultar al servidor
+        if ((tipoSeleccionado === 'estudiante' || tipoSeleccionado === 'interno') && !email.endsWith(DOMINIO_IESTP)) {
+          throw new Error(`Debes ingresar con un correo institucional (${DOMINIO_IESTP}).`);
+        }
+        if (tipoSeleccionado === 'externo' && email.endsWith(DOMINIO_IESTP)) {
+          throw new Error('Los correos institucionales no pueden ingresar como Usuario Externo.');
+        }
+
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Ingresando...';
         btn.disabled = true;
         errorDiv.textContent = '';
 
         const res = await apiFetch('/auth/login', {
           method: 'POST',
-          body: JSON.stringify({ email, password })
+          body: JSON.stringify({
+            email,
+            password,
+            tipo_acceso: tipoSeleccionado
+          })
         });
 
         const rolId = Number(res.user?.rol_id);
-
-        // Validar coherencia con la pestaña elegida
-        if (tipoSeleccionado === 'interno' && rolId === 4) {
-          throw new Error('Esta cuenta pertenece a un Solicitante/Estudiante. Usa la pestaña "Estudiante" o "Externo".');
-        }
-        if ((tipoSeleccionado === 'estudiante' || tipoSeleccionado === 'externo') && [1, 2, 3].includes(rolId)) {
-          throw new Error('Esta cuenta es de Personal Interno. Selecciona la pestaña "Interno" para ingresar.');
-        }
 
         localStorage.setItem('token', res.access_token);
         localStorage.setItem('user', JSON.stringify(res.user));
@@ -141,7 +147,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 4. Registro de nueva cuenta (Externo / Estudiante -> POST /api/auth/register + auto-login)
+  // 4. Registro de nueva cuenta (Estudiante vs Externo -> POST /api/auth/register + auto-login)
   const registerForm = document.getElementById('registerForm');
   if (registerForm) {
     registerForm.addEventListener('submit', async (e) => {
@@ -153,6 +159,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const telefono = document.getElementById('regTelefono').value.trim();
       const email = document.getElementById('regEmail').value.trim().toLowerCase();
       const password = document.getElementById('regPassword').value;
+      const tipoSeleccionado = (document.getElementById('tipoUsuarioSeleccionado')?.value || 'externo').toUpperCase();
+      const tipoSolicitante = tipoSeleccionado === 'ESTUDIANTE' ? 'ESTUDIANTE' : 'EXTERNO';
       const regError = document.getElementById('regErrorMsg');
       const btnReg = document.getElementById('btnRegister');
 
@@ -162,12 +170,28 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
+      if (tipoSolicitante === 'ESTUDIANTE') {
+        if (!email.endsWith(DOMINIO_IESTP)) {
+          regError.textContent = `Para registrarte como Estudiante usa tu correo institucional (${DOMINIO_IESTP}).`;
+          regError.classList.remove('d-none');
+          return;
+        }
+        if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+          regError.textContent = 'La contraseña de Estudiante requiere mínimo 8 caracteres con letras y números.';
+          regError.classList.remove('d-none');
+          return;
+        }
+      } else if (email.endsWith(DOMINIO_IESTP)) {
+        regError.textContent = 'Los correos institucionales solo se usan en la pestaña "Estudiante".';
+        regError.classList.remove('d-none');
+        return;
+      }
+
       try {
         btnReg.disabled = true;
         btnReg.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Creando cuenta...';
         regError.classList.add('d-none');
 
-        // 1) Registrar usuario (el trigger en Supabase asigna rol_id = 4 SOLICITANTE)
         await apiFetch('/auth/register', {
           method: 'POST',
           body: JSON.stringify({
@@ -176,14 +200,18 @@ document.addEventListener('DOMContentLoaded', () => {
             dni,
             telefono: telefono || null,
             email,
-            password
+            password,
+            tipo_solicitante: tipoSolicitante
           })
         });
 
-        // 2) Iniciar sesión automáticamente con la cuenta recién creada
         const loginRes = await apiFetch('/auth/login', {
           method: 'POST',
-          body: JSON.stringify({ email, password })
+          body: JSON.stringify({
+            email,
+            password,
+            tipo_acceso: tipoSolicitante.toLowerCase()
+          })
         });
 
         localStorage.setItem('token', loginRes.access_token);
