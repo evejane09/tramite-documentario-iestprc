@@ -228,4 +228,50 @@ document.addEventListener('DOMContentLoaded', () => {
       window.location.href = 'login.html';
     });
   }
+
+// 6. Cambio de contraseña desde el Panel del Solicitante
+  const formCambiarClaveSol = document.getElementById('formCambiarClaveSol');
+  if (formCambiarClaveSol) {
+    formCambiarClaveSol.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const actual = document.getElementById('claveActualSol').value;
+      const nueva = document.getElementById('claveNuevaSol').value;
+      const confirmar = document.getElementById('claveConfirmarSol').value;
+      const errBox = document.getElementById('claveErrorMsg');
+      const okBox = document.getElementById('claveOkMsg');
+      const btn = document.getElementById('btnGuardarClaveSol');
+
+      errBox.classList.add('d-none');
+      okBox.classList.add('d-none');
+
+      if (nueva !== confirmar) {
+        errBox.textContent = 'La nueva contraseña y su confirmación no coinciden.';
+        errBox.classList.remove('d-none');
+        return;
+      }
+
+      try {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Guardando...';
+
+        await apiFetch('/auth/cambiar-password', {
+          method: 'POST',
+          body: JSON.stringify({
+            password_actual: actual,
+            password_nueva: nueva
+          })
+        });
+
+        okBox.textContent = '¡Contraseña actualizada correctamente! Usa tu nueva clave en tu próximo ingreso.';
+        okBox.classList.remove('d-none');
+        formCambiarClaveSol.reset();
+      } catch (error) {
+        errBox.textContent = error.message;
+        errBox.classList.remove('d-none');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-check me-1"></i> Actualizar Contraseña';
+      }
+    });
+  }
 });
