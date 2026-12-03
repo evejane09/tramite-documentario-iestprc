@@ -41,6 +41,10 @@
         <i class="fa-solid fa-file-circle-plus"></i>
         <span>Nuevo Trámite</span>
       </a>
+      <a href="#" class="nav-link-item" data-bs-toggle="modal" data-bs-target="#modalCambiarClaveSol">
+        <i class="fa-solid fa-key"></i>
+        <span>Cambiar Contraseña</span>
+      </a>
     </nav>
 
     <div class="user-profile">
@@ -320,6 +324,46 @@
         </button>
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CAMBIAR CONTRASEÑA DEL SOLICITANTE -->
+<div class="modal fade" id="modalCambiarClaveSol" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 1.25rem; overflow: hidden;">
+      <div class="modal-header modal-header-navy border-0 py-3 px-4">
+        <div>
+          <h5 class="modal-title fw-bold mb-0"><i class="fa-solid fa-key me-2"></i> Cambiar Contraseña</h5>
+          <small class="text-info">Actualiza tu clave temporal por una contraseña personal</small>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <form id="formCambiarClaveSol">
+        <div class="modal-body p-4">
+          <div id="claveErrorMsg" class="alert alert-danger py-2 px-3 small fw-semibold d-none"></div>
+          <div id="claveOkMsg" class="alert alert-success py-2 px-3 small fw-semibold d-none"></div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Contraseña Actual *</label>
+            <input type="password" class="form-control" id="claveActualSol" required placeholder="Ingresa tu contraseña actual (o DNI inicial)">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Nueva Contraseña *</label>
+            <input type="password" class="form-control" id="claveNuevaSol" minlength="6" required placeholder="Mínimo 8 caracteres (letras y números)">
+          </div>
+          <div class="mb-1">
+            <label class="form-label fw-semibold">Confirmar Nueva Contraseña *</label>
+            <input type="password" class="form-control" id="claveConfirmarSol" minlength="6" required placeholder="Repite la nueva contraseña">
+          </div>
+        </div>
+        <div class="modal-footer border-0 bg-light py-3 px-4">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" id="btnGuardarClaveSol" class="btn btn-primary px-4 fw-semibold">
+            <i class="fa-solid fa-check me-1"></i> Actualizar Contraseña
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 </div>
