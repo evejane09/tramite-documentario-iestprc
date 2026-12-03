@@ -39,6 +39,7 @@ function redirigirSegunRol(rolId) {
 
 document.addEventListener('DOMContentLoaded', () => {
   const DOMINIO_IESTP = '@iestpramoncopaja.edu.pe';
+  const REGEX_ESTUDIANTE = /^[0-9]{8}@iestpramoncopaja\.edu\.pe$/;
 
   // 1. Cambio visual de pestañas: Estudiante | Externo | Interno
   const tabButtons = document.querySelectorAll('.role-tab-btn');
@@ -63,9 +64,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (tipo === 'estudiante') {
         badgeTipo.innerHTML = '<i class="fa-solid fa-user-graduate"></i> Acceso Estudiantes · Mesa de Partes';
-        subtitulo.textContent = 'Ingresa con tu correo institucional (@iestpramoncopaja.edu.pe)';
-        labelEmail.textContent = 'Correo Institucional';
-        inputEmail.placeholder = 'estudiante@iestpramoncopaja.edu.pe';
+        subtitulo.textContent = 'Ingresa con tu correo institucional (DNI@iestpramoncopaja.edu.pe)';
+        labelEmail.textContent = 'Correo Institucional (DNI)';
+        inputEmail.placeholder = '75412478@iestpramoncopaja.edu.pe';
         bloqueRegistroExterno?.classList.add('d-none');
         bloqueNotaEstudiante?.classList.remove('d-none');
       } else if (tipo === 'externo') {
@@ -111,9 +112,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const btn = document.getElementById('btnLogin');
 
       try {
-        // Validación rápida de dominio antes de consultar al servidor
-        if ((tipoSeleccionado === 'estudiante' || tipoSeleccionado === 'interno') && !email.endsWith(DOMINIO_IESTP)) {
-          throw new Error(`Debes ingresar con un correo institucional (${DOMINIO_IESTP}).`);
+        if (tipoSeleccionado === 'estudiante' && !REGEX_ESTUDIANTE.test(email)) {
+          throw new Error('Ingresa tu correo institucional con formato DNI@iestpramoncopaja.edu.pe (ej. 75412478@iestpramoncopaja.edu.pe).');
+        }
+        if (tipoSeleccionado === 'interno' && !email.endsWith(DOMINIO_IESTP)) {
+          throw new Error(`El personal interno debe ingresar con correo institucional (${DOMINIO_IESTP}).`);
         }
         if (tipoSeleccionado === 'externo' && email.endsWith(DOMINIO_IESTP)) {
           throw new Error('Los correos institucionales no pueden ingresar como Usuario Externo.');
@@ -147,7 +150,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 4. Registro de nueva cuenta (Estudiante vs Externo -> POST /api/auth/register + auto-login)
+  // 4. Registro de nueva cuenta (Externo -> POST /api/auth/register + auto-login)
   const registerForm = document.getElementById('registerForm');
   if (registerForm) {
     registerForm.addEventListener('submit', async (e) => {
@@ -159,8 +162,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const telefono = document.getElementById('regTelefono').value.trim();
       const email = document.getElementById('regEmail').value.trim().toLowerCase();
       const password = document.getElementById('regPassword').value;
-      const tipoSeleccionado = (document.getElementById('tipoUsuarioSeleccionado')?.value || 'externo').toUpperCase();
-      const tipoSolicitante = tipoSeleccionado === 'ESTUDIANTE' ? 'ESTUDIANTE' : 'EXTERNO';
       const regError = document.getElementById('regErrorMsg');
       const btnReg = document.getElementById('btnRegister');
 
@@ -170,19 +171,8 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      if (tipoSolicitante === 'ESTUDIANTE') {
-        if (!email.endsWith(DOMINIO_IESTP)) {
-          regError.textContent = `Para registrarte como Estudiante usa tu correo institucional (${DOMINIO_IESTP}).`;
-          regError.classList.remove('d-none');
-          return;
-        }
-        if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
-          regError.textContent = 'La contraseña de Estudiante requiere mínimo 8 caracteres con letras y números.';
-          regError.classList.remove('d-none');
-          return;
-        }
-      } else if (email.endsWith(DOMINIO_IESTP)) {
-        regError.textContent = 'Los correos institucionales solo se usan en la pestaña "Estudiante".';
+      if (email.endsWith(DOMINIO_IESTP)) {
+        regError.textContent = 'Los correos institucionales son exclusivos para estudiantes y personal del IESTP. Usa un correo personal.';
         regError.classList.remove('d-none');
         return;
       }
@@ -201,7 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
             telefono: telefono || null,
             email,
             password,
-            tipo_solicitante: tipoSolicitante
+            tipo_solicitante: 'EXTERNO'
           })
         });
 
@@ -210,7 +200,7 @@ document.addEventListener('DOMContentLoaded', () => {
           body: JSON.stringify({
             email,
             password,
-            tipo_acceso: tipoSolicitante.toLowerCase()
+            tipo_acceso: 'externo'
           })
         });
 

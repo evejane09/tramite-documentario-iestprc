@@ -195,14 +195,51 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // --- CRUD USUARIOS ---
-  document.getElementById('usuarioRol')?.addEventListener('change', (e) => {
-    const grupoArea = document.getElementById('grupoAreaUsuario');
-    if (e.target.value === '4') {
-      grupoArea.classList.add('d-none');
-      document.getElementById('usuarioArea').value = '';
-    } else {
-      grupoArea.classList.remove('d-none');
+  function autocompletarCorreoEstudiante() {
+    const id = document.getElementById('usuarioId')?.value;
+    const rolVal = document.getElementById('usuarioRol')?.value;
+    const tipoSol = document.getElementById('usuarioTipoSolicitante')?.value;
+    const dniVal = (document.getElementById('usuarioDni')?.value || '').trim();
+    const emailInput = document.getElementById('usuarioEmail');
+
+    if (!id && emailInput && rolVal === '4' && tipoSol === 'ESTUDIANTE') {
+      if (/^[0-9]{8}$/.test(dniVal)) {
+        emailInput.value = `${dniVal}@iestpramoncopaja.edu.pe`;
+      }
+      emailInput.placeholder = '75412478@iestpramoncopaja.edu.pe';
+    } else if (!id && emailInput) {
+      emailInput.placeholder = rolVal === '4' ? 'ciudadano@gmail.com' : 'usuario@iestpramoncopaja.edu.pe';
     }
+  }
+
+  function actualizarVisibilidadCamposRol(rolVal) {
+    const grupoArea = document.getElementById('grupoAreaUsuario');
+    const grupoTipoSol = document.getElementById('grupoTipoSolicitante');
+    const esSolicitante = String(rolVal) === '4';
+
+    if (esSolicitante) {
+      grupoArea?.classList.add('d-none');
+      document.getElementById('usuarioArea').value = '';
+      grupoTipoSol?.classList.remove('d-none');
+    } else {
+      grupoArea?.classList.remove('d-none');
+      grupoTipoSol?.classList.add('d-none');
+    }
+    autocompletarCorreoEstudiante();
+  }
+
+  document.getElementById('usuarioDni')?.addEventListener('input', autocompletarCorreoEstudiante);
+
+  document.getElementById('usuarioRol')?.addEventListener('change', (e) => {
+    actualizarVisibilidadCamposRol(e.target.value);
+  });
+
+  document.getElementById('usuarioTipoSolicitante')?.addEventListener('change', (e) => {
+    const selCarrera = document.getElementById('usuarioCarrera');
+    if (selCarrera && e.target.value !== 'ESTUDIANTE') {
+      selCarrera.value = '';
+    }
+    autocompletarCorreoEstudiante();
   });
 
   document.getElementById('btnNuevoUsuario')?.addEventListener('click', () => {
@@ -212,7 +249,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('modalUsuarioTitle').innerHTML = '<i class="fa-solid fa-user-plus me-2"></i> Nuevo Usuario';
     document.getElementById('infoClaveDni').classList.remove('d-none');
     document.getElementById('grupoResetDni').classList.add('d-none');
-    document.getElementById('grupoAreaUsuario').classList.remove('d-none');
+    actualizarVisibilidadCamposRol(document.getElementById('usuarioRol').value);
     modalUsuario.show();
   });
 
@@ -227,7 +264,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('usuarioEmail').disabled = true;
     document.getElementById('usuarioRol').value = String(u.rol_id || 3);
     document.getElementById('usuarioArea').value = u.area_id ? String(u.area_id) : '';
-    document.getElementById('grupoAreaUsuario').classList.toggle('d-none', String(u.rol_id) === '4');
+    if (document.getElementById('usuarioTipoSolicitante')) {
+      document.getElementById('usuarioTipoSolicitante').value = (u.tipo_solicitante || 'ESTUDIANTE').toUpperCase();
+    }
+    if (document.getElementById('usuarioCarrera')) {
+      document.getElementById('usuarioCarrera').value = u.carrera || '';
+    }
+    actualizarVisibilidadCamposRol(u.rol_id || 3);
     document.getElementById('modalUsuarioTitle').innerHTML = '<i class="fa-solid fa-user-pen me-2"></i> Editar Usuario';
     document.getElementById('infoClaveDni').classList.add('d-none');
     document.getElementById('grupoResetDni').classList.remove('d-none');
@@ -243,14 +286,31 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const rolId = Number(document.getElementById('usuarioRol').value);
     const areaVal = document.getElementById('usuarioArea').value;
+    const emailVal = document.getElementById('usuarioEmail').value.trim().toLowerCase();
+    const tipoSolicitante = rolId === 4
+      ? (document.getElementById('usuarioTipoSolicitante')?.value || 'ESTUDIANTE')
+      : 'EXTERNO';
+    const carrera = (rolId === 4 && tipoSolicitante === 'ESTUDIANTE')
+      ? (document.getElementById('usuarioCarrera')?.value || null)
+      : null;
+
+    if (!id && rolId === 4 && tipoSolicitante === 'ESTUDIANTE') {
+      const correoEsperado = `${dni}@iestpramoncopaja.edu.pe`;
+      if (emailVal !== correoEsperado) {
+        return notificar(`El correo del estudiante debe ser exactamente: ${correoEsperado}`, 'error');
+      }
+    }
+
     const payload = {
       nombres: document.getElementById('usuarioNombres').value.trim(),
       apellidos: document.getElementById('usuarioApellidos').value.trim(),
       dni,
       telefono: document.getElementById('usuarioTelefono').value.trim() || null,
-      email: document.getElementById('usuarioEmail').value.trim(),
+      email: emailVal,
       rol_id: rolId,
-      area_id: (rolId === 4 || !areaVal) ? null : Number(areaVal)
+      area_id: (rolId === 4 || !areaVal) ? null : Number(areaVal),
+      tipo_solicitante: tipoSolicitante,
+      carrera
     };
     if (!id) payload.password = dni;
     else if (document.getElementById('checkResetDni')?.checked) payload.resetear_a_dni = true;
@@ -635,17 +695,19 @@ function renderizarTablaUsuarios(lista) {
   tbody.innerHTML = lista.map(u => {
     const rolNum = Number(u.rol_id);
     const iniciales = `${(u.nombres || 'U')[0]}${(u.apellidos || '')[0] || ''}`.toUpperCase();
+    const esEst = (u.tipo_solicitante || '').toUpperCase() === 'ESTUDIANTE';
     const rolBadge = rolNum === 1 ? '<span class="badge-pill-custom badge-rol-admin">Administrador</span>' :
                      rolNum === 2 ? '<span class="badge-pill-custom badge-rol-mp">Mesa de Partes</span>' :
                      rolNum === 3 ? '<span class="badge-pill-custom badge-rol-resp">Responsable de Área</span>' :
-                                    '<span class="badge-pill-custom badge-rol-sol">Solicitante</span>';
+                     esEst        ? '<span class="badge-pill-custom badge-rol-sol">Estudiante IESTPRC</span>' :
+                                    '<span class="badge-pill-custom bg-secondary-subtle text-secondary">Externo</span>';
     const uJson = encodeURIComponent(JSON.stringify(u));
     return `
       <tr>
         <td><div class="d-flex align-items-center gap-2"><div class="avatar-iniciales avatar-admin">${iniciales}</div><div><div class="fw-semibold text-dark">${u.nombres} ${u.apellidos}</div><div class="text-muted small">${u.email}</div></div></div></td>
         <td>${u.dni || '-'}</td>
         <td>${rolBadge}</td>
-        <td>${u.area?.nombre || '<span class="text-muted small">Sin oficina</span>'}</td>
+        <td>${rolNum === 4 ? (u.carrera ? `<span class="small text-dark">${u.carrera}</span>` : '<span class="text-muted small">Solicitante</span>') : (u.area?.nombre || '<span class="text-muted small">Sin oficina</span>')}</td>
         <td>${u.activo ? '<span class="badge-pill-custom bg-success-subtle text-success">Activo</span>' : '<span class="badge-pill-custom bg-danger-subtle text-danger">Inactivo</span>'}</td>
         <td class="text-end">
           <button class="btn-action-icon me-1" onclick="editarUsuario('${uJson}')"><i class="fa-solid fa-pen text-primary"></i></button>
