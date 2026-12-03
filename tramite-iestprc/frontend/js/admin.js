@@ -80,6 +80,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
     document.getElementById('pageTitle').textContent = titulos[nombre][0];
     document.getElementById('pageSubtitle').textContent = titulos[nombre][1];
+
+    if (nombre === 'auditoria') {
+      aplicarFiltrosGlobales();
+    }
   }
 
   links.bandeja?.addEventListener('click', (e) => { e.preventDefault(); cambiarSeccion('bandeja'); });
@@ -158,6 +162,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('filtroRolUsuario')?.addEventListener('change', aplicarFiltrosGlobales);
   document.getElementById('filtroModuloAuditoria')?.addEventListener('change', aplicarFiltrosGlobales);
 
+  function normalizarTexto(txt) {
+    return (txt || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toUpperCase()
+      .trim();
+  }
+
   function aplicarFiltrosGlobales() {
     const q = (document.getElementById('buscadorGlobal')?.value || '').toLowerCase();
 
@@ -186,9 +198,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         (t.categoria || '').toLowerCase().includes(q)
       ));
     } else if (seccionActiva === 'auditoria') {
-      const mod = document.getElementById('filtroModuloAuditoria')?.value || '';
+      const mod = normalizarTexto(document.getElementById('filtroModuloAuditoria')?.value || '');
       renderizarTablaAuditoria(auditoriaCache.filter(l =>
-        (!mod || l.modulo === mod) &&
+        (!mod || normalizarTexto(l.modulo) === mod) &&
         ((l.entidad_id || '').toLowerCase().includes(q) || (l.detalle || '').toLowerCase().includes(q) || (l.usuario_nombre || '').toLowerCase().includes(q))
       ));
     }
