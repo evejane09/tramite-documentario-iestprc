@@ -80,18 +80,18 @@
 
         <!-- ACCIONES INFERIORES SEGÚN PESTAÑA -->
         <div class="footer-links d-flex flex-column gap-2">
-          <!-- Solo visible en pestaña "Externo" (y opcional en Estudiante) -->
+          <!-- Solo visible en pestaña "Externo" -->
           <div id="bloqueRegistroExterno" class="d-none">
             <button type="button" class="btn btn-outline-primary btn-sm w-100 rounded-3 fw-bold py-2 mb-1" data-bs-toggle="modal" data-bs-target="#modalRegistroExterno">
-              <i class="fa-solid fa-user-plus me-1"></i> Crear nueva cuenta de solicitante
+              <i class="fa-solid fa-user-plus me-1"></i> Crear nueva cuenta de solicitante externo
             </button>
-            <div class="text-muted" style="font-size: 0.74rem;">Para ciudadanos, egresados, proveedores o público externo.</div>
+            <div class="text-muted" style="font-size: 0.74rem;">Para ciudadanos, egresados, proveedores o público externo con correo personal.</div>
           </div>
 
-          <!-- Nota para estudiantes que aún no tienen cuenta -->
-          <div id="bloqueNotaEstudiante">
-            ¿Aún no tienes cuenta activa?
-            <a href="#" class="fw-bold text-primary text-decoration-none" data-bs-toggle="modal" data-bs-target="#modalRegistroExterno">Regístrate aquí</a>
+          <!-- Aviso institucional en pestaña "Estudiante" (sin autoregistro) -->
+          <div id="bloqueNotaEstudiante" class="text-muted small">
+            <i class="fa-solid fa-circle-info text-primary me-1"></i>
+            Usa tus credenciales institucionales asignadas por el <strong>IESTP Ramón Copaja</strong>.
           </div>
 
           <a href="index.html" class="text-decoration-none fw-semibold text-secondary mt-1">
@@ -102,19 +102,20 @@
     </div>
   </div>
 
-  <!-- MODAL: CREAR NUEVA CUENTA (SOLICITANTE EXTERNO / ESTUDIANTE) -->
-  <div class="modal fade" id="modalRegistroExterno" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content border-0 shadow-lg" style="border-radius: 1.25rem;">
-        <div class="modal-header modal-header-navy border-0">
+  <!-- MODAL: CREAR NUEVA CUENTA (SOLO SOLICITANTE EXTERNO) -->
+  <div class="modal fade" id="modalRegistroExterno" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 1.25rem; overflow: hidden;">
+        <div class="modal-header modal-header-navy border-0 py-3 px-4">
           <div>
-            <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-plus me-2"></i> Crear Nueva Cuenta</h5>
-            <small class="text-info">Registro para Mesa de Partes Virtual</small>
+            <h5 class="modal-title fw-bold mb-0"><i class="fa-solid fa-user-plus me-2"></i> Crear Cuenta Externa</h5>
+            <small class="text-info">Registro para ciudadanos y público externo</small>
           </div>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
         </div>
-        <form id="registerForm">
-          <div class="modal-body p-4">
+
+        <form id="registerForm" class="d-flex flex-column" style="min-height: 0; overflow: hidden;">
+          <div class="modal-body p-4" style="max-height: 68vh; overflow-y: auto;">
             <div id="regErrorMsg" class="alert alert-danger py-2 px-3 small fw-semibold d-none"></div>
 
             <div class="row g-3 mb-3">
@@ -140,17 +141,18 @@
             </div>
 
             <div class="mb-3">
-              <label class="form-label-custom">Correo Electrónico *</label>
-              <input type="email" class="form-control" id="regEmail" required placeholder="tucorreo@ejemplo.com">
+              <label class="form-label-custom">Correo Electrónico Personal *</label>
+              <input type="email" class="form-control" id="regEmail" required placeholder="tucorreo@gmail.com">
             </div>
 
-            <div class="mb-2">
+            <div class="mb-1">
               <label class="form-label-custom">Contraseña (mínimo 6 caracteres) *</label>
               <input type="password" class="form-control" id="regPassword" minlength="6" required placeholder="••••••••">
               <div class="form-text">Puedes usar tu número de DNI (8 dígitos) para recordarla fácilmente.</div>
             </div>
           </div>
-          <div class="modal-footer border-0 bg-light">
+
+          <div class="modal-footer border-0 bg-light py-3 px-4">
             <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
             <button type="submit" id="btnRegister" class="btn btn-login-gradient px-4">
               <i class="fa-solid fa-check me-1"></i> Registrarme e Ingresar
