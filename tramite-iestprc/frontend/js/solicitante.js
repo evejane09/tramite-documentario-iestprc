@@ -16,6 +16,26 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (usuarioSol.email) document.getElementById('tramiteEmail').value = usuarioSol.email;
   if (usuarioSol.telefono) document.getElementById('tramiteTelefono').value = usuarioSol.telefono;
 
+  // Detectar si es Estudiante IESTPRC para mostrar Programa de Estudios y Semestre
+  const esEstudiante = (usuarioSol.tipo_solicitante || '').toUpperCase() === 'ESTUDIANTE' ||
+                       (usuarioSol.email || '').toLowerCase().endsWith('@iestpramoncopaja.edu.pe');
+
+  const programaAsignado = usuarioSol.area || usuarioSol.area_nombre || usuarioSol.oficina || usuarioSol.programa || 'APSTI';
+
+  if (esEstudiante) {
+    const roleTopEl = document.getElementById('solRoleTop');
+    if (roleTopEl) roleTopEl.textContent = `Estudiante · ${programaAsignado}`;
+
+    const filaAcad = document.getElementById('filaDatosAcademicos');
+    if (filaAcad) filaAcad.classList.remove('d-none');
+
+    const inputProg = document.getElementById('tramitePrograma');
+    if (inputProg) inputProg.value = programaAsignado;
+
+    const selectSem = document.getElementById('tramiteSemestre');
+    if (selectSem) selectSem.required = true;
+  }
+
   // Menú móvil
   const sidebarSol = document.getElementById('sidebarSol');
   const sidebarBackdrop = document.getElementById('sidebarBackdrop');
@@ -120,6 +140,17 @@ document.addEventListener('DOMContentLoaded', async () => {
       return notificar('El archivo supera el tamaño máximo permitido de 10 MB.', 'error');
     }
 
+    let descripcionTexto = document.getElementById('tramiteDescripcion').value.trim();
+
+    if (esEstudiante) {
+      const progVal = document.getElementById('tramitePrograma')?.value || programaAsignado;
+      const semVal = document.getElementById('tramiteSemestre')?.value || '';
+      if (!semVal) {
+        return notificar('Por favor, seleccione su semestre académico (I al VI).', 'error');
+      }
+      descripcionTexto = `[Programa: ${progVal} | Semestre: ${semVal}] ${descripcionTexto}`.trim();
+    }
+
     const payload = {
       dni_remitente: document.getElementById('tramiteDni').value.trim(),
       nombre_remitente: document.getElementById('tramiteNombre').value.trim(),
@@ -128,7 +159,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       tipo: document.getElementById('tramiteTipo').value,
       area_destino_id: Number(document.getElementById('tramiteAreaDestino').value || 1),
       asunto: document.getElementById('tramiteAsunto').value.trim(),
-      descripcion: document.getElementById('tramiteDescripcion').value.trim() || null,
+      descripcion: descripcionTexto || null,
       prioridad: 'MEDIA'
     };
 
@@ -149,6 +180,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       notificar(`¡Trámite registrado con éxito! Código: ${resTramite.codigo || ''}`);
       document.getElementById('tramiteAsunto').value = '';
       document.getElementById('tramiteDescripcion').value = '';
+      if (document.getElementById('tramiteSemestre')) document.getElementById('tramiteSemestre').value = '';
       if (archivoInput) archivoInput.value = '';
 
       mostrarVista('mis');
@@ -266,7 +298,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     modalSeguimiento.show();
 
-    // 1. Cargar documentos del expediente (adjuntos del solicitante + respuesta oficial)
+    // 1. Cargar documentos del expediente
     try {
       const docs = await apiFetch(`/tramites/${t.id}/documentos`);
       const listaDocs = Array.isArray(docs) ? docs : [];
