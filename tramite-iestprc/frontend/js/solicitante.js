@@ -16,11 +16,25 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (usuarioSol.email) document.getElementById('tramiteEmail').value = usuarioSol.email;
   if (usuarioSol.telefono) document.getElementById('tramiteTelefono').value = usuarioSol.telefono;
 
-  // Detectar si es Estudiante IESTPRC para mostrar Programa de Estudios y Semestre
-  const esEstudiante = (usuarioSol.tipo_solicitante || '').toUpperCase() === 'ESTUDIANTE' ||
-                       (usuarioSol.email || '').toLowerCase().endsWith('@iestpramoncopaja.edu.pe');
+  // Detectar si es Estudiante IESTPRC (revisando múltiples propiedades posibles de la sesión)
+  const correoDetectado = (
+    usuarioSol.email ||
+    usuarioSol.correo ||
+    document.getElementById('tramiteEmail')?.value ||
+    ''
+  ).trim().toLowerCase();
 
-  const programaAsignado = usuarioSol.area || usuarioSol.area_nombre || usuarioSol.oficina || usuarioSol.programa || 'APSTI';
+  const esEstudiante =
+    (usuarioSol.tipo_solicitante || '').toUpperCase() === 'ESTUDIANTE' ||
+    correoDetectado.endsWith('@iestpramoncopaja.edu.pe') ||
+    localStorage.getItem('loginTab') === 'estudiante';
+
+  const programaAsignado =
+    usuarioSol.area ||
+    usuarioSol.area_nombre ||
+    usuarioSol.oficina ||
+    usuarioSol.programa ||
+    'APSTI';
 
   if (esEstudiante) {
     const roleTopEl = document.getElementById('solRoleTop');
