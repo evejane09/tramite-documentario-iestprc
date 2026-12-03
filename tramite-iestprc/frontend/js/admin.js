@@ -268,7 +268,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       document.getElementById('usuarioTipoSolicitante').value = (u.tipo_solicitante || 'ESTUDIANTE').toUpperCase();
     }
     if (document.getElementById('usuarioCarrera')) {
-      document.getElementById('usuarioCarrera').value = u.carrera || '';
+      const car = (u.carrera || '').toLowerCase().includes('arquitectura de plataformas') ? 'APSTI' : (u.carrera || '');
+      document.getElementById('usuarioCarrera').value = car;
     }
     actualizarVisibilidadCamposRol(u.rol_id || 3);
     document.getElementById('modalUsuarioTitle').innerHTML = '<i class="fa-solid fa-user-pen me-2"></i> Editar Usuario';
@@ -692,26 +693,53 @@ async function cargarUsuarios() {
 function renderizarTablaUsuarios(lista) {
   const tbody = document.getElementById('tbodyUsuarios');
   if (!tbody) return;
+
+  const badgeRolStyle = 'display:inline-flex; align-items:center; justify-content:center; min-width:148px; white-space:nowrap; text-align:center;';
+  const badgeEstadoStyle = 'display:inline-flex; align-items:center; justify-content:center; min-width:86px; white-space:nowrap; text-align:center;';
+
   tbody.innerHTML = lista.map(u => {
     const rolNum = Number(u.rol_id);
     const iniciales = `${(u.nombres || 'U')[0]}${(u.apellidos || '')[0] || ''}`.toUpperCase();
     const esEst = (u.tipo_solicitante || '').toUpperCase() === 'ESTUDIANTE';
-    const rolBadge = rolNum === 1 ? '<span class="badge-pill-custom badge-rol-admin">Administrador</span>' :
-                     rolNum === 2 ? '<span class="badge-pill-custom badge-rol-mp">Mesa de Partes</span>' :
-                     rolNum === 3 ? '<span class="badge-pill-custom badge-rol-resp">Responsable de Área</span>' :
-                     esEst        ? '<span class="badge-pill-custom badge-rol-sol">Estudiante IESTPRC</span>' :
-                                    '<span class="badge-pill-custom bg-secondary-subtle text-secondary">Externo</span>';
+
+    const rolBadge = rolNum === 1 ? `<span class="badge-pill-custom badge-rol-admin" style="${badgeRolStyle}">Administrador</span>` :
+                     rolNum === 2 ? `<span class="badge-pill-custom badge-rol-mp" style="${badgeRolStyle}">Mesa de Partes</span>` :
+                     rolNum === 3 ? `<span class="badge-pill-custom badge-rol-resp" style="${badgeRolStyle}">Responsable Área</span>` :
+                     esEst        ? `<span class="badge-pill-custom badge-rol-sol" style="${badgeRolStyle}">Estudiante</span>` :
+                                    `<span class="badge-pill-custom bg-secondary-subtle text-secondary" style="${badgeRolStyle}">Externo</span>`;
+
+    let carreraCorta = u.carrera || '';
+    if (carreraCorta.toLowerCase().includes('arquitectura de plataformas')) {
+      carreraCorta = 'APSTI';
+    }
+
+    const destinoTexto = rolNum === 4
+      ? (carreraCorta ? `<span class="fw-medium text-dark">${carreraCorta}</span>` : '<span class="text-muted small">Solicitante</span>')
+      : (u.area?.nombre ? `<span class="fw-medium text-dark">${u.area.nombre}</span>` : '<span class="text-muted small">Sin oficina</span>');
+
     const uJson = encodeURIComponent(JSON.stringify(u));
     return `
       <tr>
-        <td><div class="d-flex align-items-center gap-2"><div class="avatar-iniciales avatar-admin">${iniciales}</div><div><div class="fw-semibold text-dark">${u.nombres} ${u.apellidos}</div><div class="text-muted small">${u.email}</div></div></div></td>
-        <td>${u.dni || '-'}</td>
-        <td>${rolBadge}</td>
-        <td>${rolNum === 4 ? (u.carrera ? `<span class="small text-dark">${u.carrera}</span>` : '<span class="text-muted small">Solicitante</span>') : (u.area?.nombre || '<span class="text-muted small">Sin oficina</span>')}</td>
-        <td>${u.activo ? '<span class="badge-pill-custom bg-success-subtle text-success">Activo</span>' : '<span class="badge-pill-custom bg-danger-subtle text-danger">Inactivo</span>'}</td>
-        <td class="text-end">
-          <button class="btn-action-icon me-1" onclick="editarUsuario('${uJson}')"><i class="fa-solid fa-pen text-primary"></i></button>
-          <button class="btn-action-icon" onclick="toggleEstadoUsuario('${u.id}', ${!u.activo})"><i class="fa-solid ${u.activo ? 'fa-ban text-danger' : 'fa-check text-success'}"></i></button>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            <div class="avatar-iniciales avatar-admin">${iniciales}</div>
+            <div>
+              <div class="fw-semibold text-dark">${u.nombres} ${u.apellidos}</div>
+              <div class="text-muted small">${u.email}</div>
+            </div>
+          </div>
+        </td>
+        <td class="text-center text-nowrap">${u.dni || '-'}</td>
+        <td class="text-center">${rolBadge}</td>
+        <td class="text-center">${destinoTexto}</td>
+        <td class="text-center">
+          ${u.activo
+            ? `<span class="badge-pill-custom bg-success-subtle text-success" style="${badgeEstadoStyle}">Activo</span>`
+            : `<span class="badge-pill-custom bg-danger-subtle text-danger" style="${badgeEstadoStyle}">Inactivo</span>`}
+        </td>
+        <td class="text-end text-nowrap">
+          <button class="btn-action-icon me-1" onclick="editarUsuario('${uJson}')" title="Editar"><i class="fa-solid fa-pen text-primary"></i></button>
+          <button class="btn-action-icon" onclick="toggleEstadoUsuario('${u.id}', ${!u.activo})" title="${u.activo ? 'Desactivar' : 'Activar'}"><i class="fa-solid ${u.activo ? 'fa-ban text-danger' : 'fa-check text-success'}"></i></button>
         </td>
       </tr>`;
   }).join('');
