@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
         subtitulo.textContent = 'Ingresa con tu correo institucional (@iestpramoncopaja.edu.pe)';
         labelEmail.textContent = 'Correo Institucional';
         inputEmail.placeholder = 'estudiante@iestpramoncopaja.edu.pe';
-        bloqueRegistroExterno?.classList.remove('d-none');
+        bloqueRegistroExterno?.classList.add('d-none');
         bloqueNotaEstudiante?.classList.remove('d-none');
       } else if (tipo === 'externo') {
         badgeTipo.innerHTML = '<i class="fa-solid fa-user-tie"></i> Usuario Externo / Ciudadano';
