@@ -79,7 +79,7 @@
           </div>
           <div class="pe-1">
             <div class="fw-semibold text-dark lh-sm" style="font-size: 0.84rem;" id="solNameTop">Solicitante</div>
-            <div class="text-muted lh-sm" style="font-size: 0.72rem;">Usuario Solicitante</div>
+            <div class="text-muted lh-sm" style="font-size: 0.72rem;" id="solRoleTop">Usuario Solicitante</div>
           </div>
         </div>
       </div>
@@ -205,6 +205,26 @@
               <div class="col-md-6">
                 <label class="form-label fw-semibold">Teléfono / Celular</label>
                 <input type="text" class="form-control" id="tramiteTelefono" maxlength="9" placeholder="987654321">
+              </div>
+            </div>
+
+            <!-- FILA EXCLUSIVA PARA ESTUDIANTES IESTPRC -->
+            <div class="row g-3 mb-3 d-none" id="filaDatosAcademicos">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Programa de Estudios *</label>
+                <input type="text" class="form-control bg-light fw-medium" id="tramitePrograma" readonly placeholder="Programa asignado">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Semestre Académico *</label>
+                <select class="form-select" id="tramiteSemestre">
+                  <option value="">-- Seleccionar Semestre --</option>
+                  <option value="I">I Semestre</option>
+                  <option value="II">II Semestre</option>
+                  <option value="III">III Semestre</option>
+                  <option value="IV">IV Semestre</option>
+                  <option value="V">V Semestre</option>
+                  <option value="VI">VI Semestre</option>
+                </select>
               </div>
             </div>
 
