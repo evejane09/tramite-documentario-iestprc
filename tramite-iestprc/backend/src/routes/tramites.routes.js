@@ -16,7 +16,8 @@ router.post('/', asyncHandler(async (req, res) => {
   const {
     asunto, descripcion, tipo = 'SOLICITUD',
     dni_remitente, nombre_remitente, email_remitente, telefono_remitente,
-    area_destino_id, prioridad = 'MEDIA'
+    area_destino_id, prioridad = 'MEDIA',
+    programa_estudios, semestre
   } = req.body;
 
   if (!asunto || asunto.trim().length < 5) return res.status(400).json({ error: 'Asunto minimo 5 caracteres' });
@@ -37,7 +38,22 @@ router.post('/', asyncHandler(async (req, res) => {
     p_documentos: []
   });
 
-  res.status(201).json(data);
+  // Guardar columnas reales programa_estudios y semestre si fueron enviadas
+  if (data?.id && (programa_estudios || semestre)) {
+    await supabaseAdmin
+      .from('tramite')
+      .update({
+        programa_estudios: programa_estudios || null,
+        semestre: semestre || null
+      })
+      .eq('id', data.id);
+  }
+
+  res.status(201).json({
+    ...data,
+    programa_estudios: programa_estudios || null,
+    semestre: semestre || null
+  });
 }));
 
 // GET /api/tramites/mios
