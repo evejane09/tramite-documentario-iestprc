@@ -81,7 +81,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('pageTitle').textContent = titulos[nombre][0];
     document.getElementById('pageSubtitle').textContent = titulos[nombre][1];
 
-    if (nombre === 'auditoria') {
+    if (nombre === 'auditoria' || nombre === 'usuarios') {
       aplicarFiltrosGlobales();
     }
   }
@@ -159,6 +159,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('buscadorGlobal')?.addEventListener('input', aplicarFiltrosGlobales);
   document.getElementById('filtroEstadoTramite')?.addEventListener('change', aplicarFiltrosGlobales);
   document.getElementById('filtroAreaTramite')?.addEventListener('change', aplicarFiltrosGlobales);
+  document.getElementById('filtroEstadoUsuario')?.addEventListener('change', aplicarFiltrosGlobales);
   document.getElementById('filtroRolUsuario')?.addEventListener('change', aplicarFiltrosGlobales);
   document.getElementById('filtroModuloAuditoria')?.addEventListener('change', aplicarFiltrosGlobales);
 
@@ -170,7 +171,24 @@ document.addEventListener('DOMContentLoaded', async () => {
       .trim();
   }
 
-  function aplicarFiltrosGlobales() {
+  function filtrarListaUsuarios(lista) {
+    const q = (document.getElementById('buscadorGlobal')?.value || '').toLowerCase();
+    const rol = document.getElementById('filtroRolUsuario')?.value || '';
+    const est = document.getElementById('filtroEstadoUsuario')?.value || '';
+
+    return lista.filter(u => {
+      const matchTexto = `${u.nombres || ''} ${u.apellidos || ''}`.toLowerCase().includes(q) ||
+                         (u.dni || '').includes(q) ||
+                         (u.email || '').toLowerCase().includes(q);
+      const matchRol = !rol || String(u.rol_id) === rol;
+      const matchEstado = !est ||
+                          (est === 'ACTIVO' && u.activo !== false) ||
+                          (est === 'INACTIVO' && u.activo === false);
+      return matchTexto && matchRol && matchEstado;
+    });
+  }
+
+  window.aplicarFiltrosGlobales = function () {
     const q = (document.getElementById('buscadorGlobal')?.value || '').toLowerCase();
 
     if (seccionActiva === 'bandeja') {
@@ -182,11 +200,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         (!areaId || String(t.area_destino_id) === areaId)
       ));
     } else if (seccionActiva === 'usuarios') {
-      const rol = document.getElementById('filtroRolUsuario')?.value || '';
-      renderizarTablaUsuarios(usuariosCache.filter(u =>
-        (`${u.nombres || ''} ${u.apellidos || ''}`.toLowerCase().includes(q) || (u.dni || '').includes(q) || (u.email || '').toLowerCase().includes(q)) &&
-        (!rol || String(u.rol_id) === rol)
-      ));
+      renderizarTablaUsuarios(filtrarListaUsuarios(usuariosCache));
     } else if (seccionActiva === 'areas') {
       renderizarTablaAreas(areasCache.filter(a =>
         (a.nombre || '').toLowerCase().includes(q) || (a.siglas || '').toLowerCase().includes(q)
@@ -204,7 +218,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         ((l.entidad_id || '').toLowerCase().includes(q) || (l.detalle || '').toLowerCase().includes(q) || (l.usuario_nombre || '').toLowerCase().includes(q))
       ));
     }
-  }
+  };
 
   // --- CRUD USUARIOS ---
   function autocompletarCorreoEstudiante() {
@@ -698,13 +712,33 @@ async function cargarUsuarios() {
   try {
     const data = await apiFetch('/usuarios');
     usuariosCache = Array.isArray(data) ? data : [];
-    renderizarTablaUsuarios(usuariosCache);
+    const est = document.getElementById('filtroEstadoUsuario')?.value || '';
+    const rol = document.getElementById('filtroRolUsuario')?.value || '';
+    const q = (document.getElementById('buscadorGlobal')?.value || '').toLowerCase();
+
+    const filtrados = usuariosCache.filter(u => {
+      const matchTexto = `${u.nombres || ''} ${u.apellidos || ''}`.toLowerCase().includes(q) ||
+                         (u.dni || '').includes(q) ||
+                         (u.email || '').toLowerCase().includes(q);
+      const matchRol = !rol || String(u.rol_id) === rol;
+      const matchEstado = !est ||
+                          (est === 'ACTIVO' && u.activo !== false) ||
+                          (est === 'INACTIVO' && u.activo === false);
+      return matchTexto && matchRol && matchEstado;
+    });
+
+    renderizarTablaUsuarios(filtrados);
   } catch (err) { console.error(err); }
 }
 
 function renderizarTablaUsuarios(lista) {
   const tbody = document.getElementById('tbodyUsuarios');
   if (!tbody) return;
+
+  if (!lista.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No hay usuarios que coincidan con el filtro seleccionado.</td></tr>';
+    return;
+  }
 
   const badgeRolStyle = 'display:inline-flex; align-items:center; justify-content:center; min-width:148px; white-space:nowrap; text-align:center;';
   const badgeEstadoStyle = 'display:inline-flex; align-items:center; justify-content:center; min-width:86px; white-space:nowrap; text-align:center;';
