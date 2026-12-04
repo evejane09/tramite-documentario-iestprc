@@ -213,6 +213,11 @@
               <small class="text-muted">Al crear un usuario, su contraseña inicial será automáticamente su número de DNI</small>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2">
+              <select class="form-select filter-select" id="filtroEstadoUsuario">
+                <option value="ACTIVO" selected>Solo Activos</option>
+                <option value="INACTIVO">Solo Inactivos</option>
+                <option value="">Todos los estados</option>
+              </select>
               <select class="form-select filter-select" id="filtroRolUsuario">
                 <option value="">Todos los roles</option>
                 <option value="1">Administrador</option>
