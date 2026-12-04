@@ -87,6 +87,17 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Abrir directamente pestaña Externo + Modal Registro si viene desde index.html?registro=1
+  const paramsUrl = new URLSearchParams(window.location.search);
+  if (paramsUrl.get('registro') === '1') {
+    const btnTabExterno = document.querySelector('.role-tab-btn[data-tipo="externo"]');
+    btnTabExterno?.click();
+    const modalRegEl = document.getElementById('modalRegistroExterno');
+    if (modalRegEl && typeof bootstrap !== 'undefined') {
+      new bootstrap.Modal(modalRegEl).show();
+    }
+  }
+
   // 2. Mostrar / Ocultar contraseña
   const toggleBtn = document.getElementById('togglePasswordBtn');
   const passInput = document.getElementById('password');
@@ -229,7 +240,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-// 6. Cambio de contraseña desde el Panel del Solicitante
+  // 6. Cambio de contraseña desde el Panel del Solicitante
   const formCambiarClaveSol = document.getElementById('formCambiarClaveSol');
   if (formCambiarClaveSol) {
     formCambiarClaveSol.addEventListener('submit', async (e) => {
