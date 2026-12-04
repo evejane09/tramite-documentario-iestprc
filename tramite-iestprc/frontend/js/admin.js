@@ -188,7 +188,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  window.aplicarFiltrosGlobales = function () {
+  function aplicarFiltrosGlobales() {
     const q = (document.getElementById('buscadorGlobal')?.value || '').toLowerCase();
 
     if (seccionActiva === 'bandeja') {
@@ -218,7 +218,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         ((l.entidad_id || '').toLowerCase().includes(q) || (l.detalle || '').toLowerCase().includes(q) || (l.usuario_nombre || '').toLowerCase().includes(q))
       ));
     }
-  };
+  }
 
   // --- CRUD USUARIOS ---
   function autocompletarCorreoEstudiante() {
