@@ -135,23 +135,44 @@ router.post('/', async (req, res) => {
 
     const areaNumerica = (rolNumerico === 4 || !area_id) ? null : parseInt(area_id, 10);
 
-    const { error: dbError } = await supabaseAdmin
+    // El trigger on_auth_user_created ya creó la fila en usuario; actualizamos rol, área y perfil
+    const { data: updatedRows, error: dbError } = await supabaseAdmin
       .from('usuario')
-      .upsert({
-        id: authData.user.id,
+      .update({
         rol_id: rolNumerico,
         area_id: areaNumerica,
         nombres: nombres.trim(),
         apellidos: apellidos.trim(),
         dni: dniLimpio,
-        email: emailLimpio,
         telefono: telefono ? String(telefono).trim() : null,
         tipo_solicitante: tipoSolFinal,
         carrera: carreraFinal,
         activo: true
-      });
+      })
+      .eq('id', authData.user.id)
+      .select('id');
 
     if (dbError) throw dbError;
+
+    // Respaldo por si el trigger no hubiera insertado la fila
+    if (!updatedRows || updatedRows.length === 0) {
+      const { error: insertError } = await supabaseAdmin
+        .from('usuario')
+        .insert({
+          id: authData.user.id,
+          rol_id: rolNumerico,
+          area_id: areaNumerica,
+          nombres: nombres.trim(),
+          apellidos: apellidos.trim(),
+          dni: dniLimpio,
+          email: emailLimpio,
+          telefono: telefono ? String(telefono).trim() : null,
+          tipo_solicitante: tipoSolFinal,
+          carrera: carreraFinal,
+          activo: true
+        });
+      if (insertError) throw insertError;
+    }
 
     // Sincronizar en padron_estudiantes si es Estudiante IESTPRC
     if (rolNumerico === 4 && tipoSolFinal === 'ESTUDIANTE') {
