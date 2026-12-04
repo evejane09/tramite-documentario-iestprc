@@ -39,19 +39,19 @@
     <div class="glass-card-consulta">
       <div class="text-center mb-4">
         <span class="badge-intranet">
-          <i class="fa-solid fa-magnifying-glass-location"></i> Seguimiento Público de Expedientes
+          <i class="fa-solid fa-shield-halved"></i> Seguimiento Público Protegido
         </span>
         <h2 class="fw-bold text-dark mb-1" style="letter-spacing: -0.4px;">Consulta el estado de tu trámite</h2>
-        <p class="text-muted small mb-0">Ingresa tu código de seguimiento y tu DNI para ver la ubicación y el historial actual.</p>
+        <p class="text-muted small mb-0">Ingresa tu código de seguimiento, tu DNI y resuelve la verificación de seguridad.</p>
       </div>
 
-      <form id="consultaForm">
-        <div class="row g-3 mb-4">
+      <form id="consultaForm" autocomplete="off">
+        <div class="row g-3 mb-3">
           <div class="col-md-6">
             <label for="codigo" class="form-label-custom">Código de Trámite *</label>
             <div class="input-group input-group-modern">
               <span class="input-group-text"><i class="fa-solid fa-hashtag"></i></span>
-              <input type="text" id="codigo" class="form-control text-uppercase" required placeholder="Ej: TRM-2026-000001">
+              <input type="text" id="codigo" class="form-control text-uppercase" required maxlength="18" placeholder="Ej: TRM-2026-000016">
             </div>
           </div>
 
@@ -59,8 +59,25 @@
             <label for="dni" class="form-label-custom">DNI del Remitente (8 dígitos) *</label>
             <div class="input-group input-group-modern">
               <span class="input-group-text"><i class="fa-solid fa-id-card"></i></span>
-              <input type="text" id="dni" class="form-control" required maxlength="8" pattern="[0-9]{8}" placeholder="12345678">
+              <input type="text" id="dni" class="form-control" required maxlength="8" inputmode="numeric" pattern="[0-9]{8}" placeholder="12345678">
             </div>
+          </div>
+        </div>
+
+        <!-- VERIFICACIÓN HUMANA ANTI-ENUMERACIÓN (CAPTCHA DINÁMICO) -->
+        <div class="bg-light border rounded-3 p-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid fa-robot text-primary fs-5"></i>
+            <div>
+              <span class="small fw-bold text-dark d-block">Verificación de Seguridad</span>
+              <span class="text-muted" style="font-size: 0.78rem;">Resuelve la operación: <strong id="captchaPregunta" class="text-primary"></strong></span>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <input type="number" id="captchaRespuesta" class="form-control form-control-sm text-center fw-bold" style="width: 85px;" required placeholder="?">
+            <button type="button" id="btnRefrescarCaptcha" class="btn btn-sm btn-outline-secondary" title="Cambiar operación">
+              <i class="fa-solid fa-rotate"></i>
+            </button>
           </div>
         </div>
 
@@ -75,6 +92,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/api.js"></script>
-  <script src="js/consulta.js"></script>
+  <script src="js/consulta.js?v=2"></script>
 </body>
 </html>
